@@ -1,0 +1,35 @@
+package com.example.drlapp.ui.admin;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.drlapp.R;
+import com.example.drlapp.ui.common.ProfileActivity;
+import com.google.android.material.appbar.MaterialToolbar;
+
+public class AdminMainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_admin_main);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_profile) {
+                startActivity(new Intent(this, ProfileActivity.class));
+                return true;
+            }
+            return false;
+        });
+
+        findViewById(R.id.cardSemesterCriteria).setOnClickListener(v ->
+                startActivity(new Intent(this, SemesterCriteriaActivity.class)));
+
+        findViewById(R.id.cardApproveProofs).setOnClickListener(v ->
+                Toast.makeText(this, "Sẵn sàng cho bước tiếp theo (FR14)", Toast.LENGTH_SHORT).show());
+    }
+}
