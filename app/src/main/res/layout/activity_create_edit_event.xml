@@ -248,7 +248,7 @@
                 android:text="Lưu sự kiện"
                 android:textStyle="bold"
                 app:backgroundTint="@color/blue_primary"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="26dp" />
 
         </LinearLayout>
     </ScrollView>

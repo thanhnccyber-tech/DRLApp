@@ -18,6 +18,7 @@ import com.example.drlapp.models.Event;
 import com.example.drlapp.models.EventRegistration;
 import com.example.drlapp.utils.Constants;
 import com.example.drlapp.utils.DialogHelper;
+import com.example.drlapp.utils.EventHelper;
 import com.example.drlapp.utils.QrCodeHelper;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -84,6 +85,14 @@ public class EventAttendanceActivity extends AppCompatActivity {
                         return;
                     }
                     currentEvent.setId(doc.getId());
+
+                    String reason = EventHelper.getQrUnavailableReason(currentEvent, System.currentTimeMillis());
+                    if (reason != null) {
+                        Toast.makeText(this, reason, Toast.LENGTH_LONG).show();
+                        finish();
+                        return;
+                    }
+
                     tvEventTitle.setText(currentEvent.getTitle());
                     startQrRotation();
                 })
@@ -94,12 +103,25 @@ public class EventAttendanceActivity extends AppCompatActivity {
     }
 
     private void startQrRotation() {
+        if (!EventHelper.isQrAttendanceOpen(currentEvent, System.currentTimeMillis())) {
+            Toast.makeText(this, "Đã hết thời gian điểm danh QR của sự kiện", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
         refreshQrCode();
         if (qrTimer != null) qrTimer.cancel();
 
         qrTimer = new CountDownTimer(QrCodeHelper.QR_REFRESH_INTERVAL_MS, 1000L) {
             @Override
             public void onTick(long millisUntilFinished) {
+                if (!EventHelper.isQrAttendanceOpen(currentEvent, System.currentTimeMillis())) {
+                    cancel();
+                    Toast.makeText(EventAttendanceActivity.this,
+                            "Sự kiện đã kết thúc, đóng mã QR điểm danh", Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
                 long seconds = (millisUntilFinished / 1000L) + 1;
                 tvQrCountdown.setText("Tự làm mới sau: " + seconds + "s");
             }

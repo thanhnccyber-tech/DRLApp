@@ -53,6 +53,7 @@
         android:contentDescription="Tạo sự kiện mới"
         android:src="@android:drawable/ic_input_add"
         app:backgroundTint="@color/blue_primary"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
         app:tint="@color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

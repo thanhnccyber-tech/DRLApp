@@ -123,7 +123,7 @@
                 android:layout_marginTop="20dp"
                 android:text="Đổi mật khẩu"
                 android:textColor="@color/blue_primary"
-                app:cornerRadius="12dp"
+                app:cornerRadius="26dp"
                 app:strokeColor="@color/blue_primary" />
 
             <com.google.android.material.button.MaterialButton
@@ -133,7 +133,7 @@
                 android:layout_marginTop="12dp"
                 android:text="Đăng xuất"
                 app:backgroundTint="@color/blue_dark"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="26dp" />
 
         </LinearLayout>
     </LinearLayout>

@@ -75,7 +75,7 @@
                     android:layout_marginTop="12dp"
                     android:text="Điểm danh thủ công bằng MSSV"
                     android:textColor="@color/blue_primary"
-                    app:cornerRadius="10dp"
+                    app:cornerRadius="26dp"
                     app:strokeColor="@color/blue_primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

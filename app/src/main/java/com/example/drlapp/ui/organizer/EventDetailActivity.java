@@ -70,6 +70,11 @@ public class EventDetailActivity extends AppCompatActivity {
         rvRegistrations.setAdapter(regAdapter);
 
         btnOpenAttendance.setOnClickListener(v -> {
+            String reason = EventHelper.getQrUnavailableReason(currentEvent, System.currentTimeMillis());
+            if (reason != null) {
+                Toast.makeText(this, reason, Toast.LENGTH_LONG).show();
+                return;
+            }
             Intent intent = new Intent(this, EventAttendanceActivity.class);
             intent.putExtra(EventAttendanceActivity.EXTRA_EVENT_ID, eventId);
             startActivity(intent);
