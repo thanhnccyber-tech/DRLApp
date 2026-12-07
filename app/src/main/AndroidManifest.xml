@@ -29,6 +29,8 @@
         <activity android:name=".ui.admin.AdminMainActivity" android:exported="false" />
         <activity android:name=".ui.common.ProfileActivity" android:exported="false" />
         <activity android:name=".ui.admin.SemesterCriteriaActivity" android:exported="false" />
+        <activity android:name=".ui.organizer.CreateEditEventActivity" android:exported="false" />
+        <activity android:name=".ui.organizer.EventDetailActivity" android:exported="false" />
     </application>
 
 </manifest>

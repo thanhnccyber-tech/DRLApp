@@ -15,27 +15,34 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/blue_primary"
             app:menu="@menu/menu_top_profile"
-            app:title="Ban Tổ Chức Sự Kiện"
+            app:title="Sự Kiện Của Tôi"
             app:titleTextColor="@color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEvents"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:padding="16dp" />
 
         <TextView
             android:id="@+id/tvEmptyState"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center"
             android:gravity="center"
-            android:text="Chưa có sự kiện nào.\nBấm vào biểu tượng góc trên phải để xem Hồ sơ cá nhân."
+            android:padding="24dp"
+            android:text="Chưa có sự kiện nào.\nBấm dấu + bên dưới để tạo sự kiện mới."
             android:textColor="@color/text_secondary"
-            android:textSize="15sp" />
-    </LinearLayout>
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabCreateEvent"
