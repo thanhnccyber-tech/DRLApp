@@ -61,11 +61,21 @@
                     android:text="Thông tin chi tiết"
                     android:textSize="14sp" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenAttendance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Trình chiếu QR và Điểm danh"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/blue_primary"
+                    app:cornerRadius="26dp" />
+
                 <LinearLayout
                     android:id="@+id/layoutOrganizerActions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton

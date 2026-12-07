@@ -13,6 +13,7 @@ import com.example.drlapp.R;
 import com.example.drlapp.models.Event;
 import com.example.drlapp.utils.Constants;
 import com.example.drlapp.utils.DateTimeUtils;
+import com.example.drlapp.utils.EventHelper;
 
 import java.util.List;
 
@@ -41,8 +42,10 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Event e = events.get(position);
         holder.tvTitle.setText(e.getTitle());
-        holder.tvTime.setText("Thời gian: " + DateTimeUtils.formatDateTime(e.getStartTime())
-                + " - " + DateTimeUtils.formatDateTime(e.getEndTime()));
+        holder.tvTime.setText(
+                "Đăng ký: " + DateTimeUtils.formatTimeRange(e.getRegistrationStartTime(), e.getRegistrationEndTime())
+                        + "\nDiễn ra: " + DateTimeUtils.formatTimeRange(e.getStartTime(), e.getEndTime())
+        );
         holder.tvLocation.setText("Địa điểm: " + e.getLocation());
         holder.tvSlots.setText(e.getRegisteredCount() + "/" + e.getMaxParticipants() + " SV");
 
@@ -52,15 +55,14 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         }
         holder.tvPointBadge.setText(badge);
 
+        long now = System.currentTimeMillis();
+        holder.tvStatus.setText(EventHelper.getRegistrationStatusLabel(e, now));
         if (Constants.EVENT_STATUS_CANCELLED.equals(e.getStatus())) {
-            holder.tvStatus.setText("Đã hủy");
             holder.tvStatus.setTextColor(Color.RED);
-        } else if (Constants.EVENT_STATUS_COMPLETED.equals(e.getStatus())) {
-            holder.tvStatus.setText("Đã hoàn thành");
-            holder.tvStatus.setTextColor(Color.DKGRAY);
-        } else {
-            holder.tvStatus.setText("Đang mở");
+        } else if (EventHelper.isRegistrationOpen(e, now)) {
             holder.tvStatus.setTextColor(Color.parseColor("#1565C0"));
+        } else {
+            holder.tvStatus.setTextColor(Color.DKGRAY);
         }
 
         holder.itemView.setOnClickListener(v -> listener.onEventClick(e));

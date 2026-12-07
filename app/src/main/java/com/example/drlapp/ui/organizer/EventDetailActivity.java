@@ -16,6 +16,7 @@ import com.example.drlapp.models.Event;
 import com.example.drlapp.models.EventRegistration;
 import com.example.drlapp.utils.Constants;
 import com.example.drlapp.utils.DateTimeUtils;
+import com.example.drlapp.utils.EventHelper;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -31,6 +32,7 @@ public class EventDetailActivity extends AppCompatActivity {
 
     private TextView tvDetailTitle, tvDetailDesc, tvDetailMeta, tvRegHeader;
     private LinearLayout layoutOrganizerActions;
+    private View btnOpenAttendance;
 
     private final List<EventRegistration> registrationList = new ArrayList<>();
     private RegistrationAdapter regAdapter;
@@ -60,11 +62,18 @@ public class EventDetailActivity extends AppCompatActivity {
         tvDetailMeta = findViewById(R.id.tvDetailMeta);
         tvRegHeader = findViewById(R.id.tvRegHeader);
         layoutOrganizerActions = findViewById(R.id.layoutOrganizerActions);
+        btnOpenAttendance = findViewById(R.id.btnOpenAttendance);
 
         RecyclerView rvRegistrations = findViewById(R.id.rvRegistrations);
         rvRegistrations.setLayoutManager(new LinearLayoutManager(this));
         regAdapter = new RegistrationAdapter(registrationList);
         rvRegistrations.setAdapter(regAdapter);
+
+        btnOpenAttendance.setOnClickListener(v -> {
+            Intent intent = new Intent(this, EventAttendanceActivity.class);
+            intent.putExtra(EventAttendanceActivity.EXTRA_EVENT_ID, eventId);
+            startActivity(intent);
+        });
 
         findViewById(R.id.btnEditEvent).setOnClickListener(v -> {
             Intent intent = new Intent(this, CreateEditEventActivity.class);
@@ -89,20 +98,10 @@ public class EventDetailActivity extends AppCompatActivity {
                     tvDetailDesc.setText(currentEvent.getDescription() != null && !currentEvent.getDescription().isEmpty()
                             ? currentEvent.getDescription() : "Không có mô tả");
 
-                    String pointInfo = "+" + currentEvent.getPoints() + " điểm " + currentEvent.getPointType()
-                            + (currentEvent.getCriterionName() != null ? " (" + currentEvent.getCriterionName() + ")" : "");
-                    String statusText = Constants.EVENT_STATUS_CANCELLED.equals(currentEvent.getStatus()) ? "ĐÃ HỦY" : "Đang mở";
-
-                    tvDetailMeta.setText(
-                            "• Thời gian: " + DateTimeUtils.formatDateTime(currentEvent.getStartTime())
-                                    + " - " + DateTimeUtils.formatDateTime(currentEvent.getEndTime()) + "\n"
-                                    + "• Địa điểm: " + currentEvent.getLocation() + "\n"
-                                    + "• Quy đổi: " + pointInfo + "\n"
-                                    + "• Số lượng: " + registrationList.size() + "/" + currentEvent.getMaxParticipants() + " SV\n"
-                                    + "• Trạng thái: " + statusText
-                    );
+                    updateEventMeta();
 
                     boolean isOpen = Constants.EVENT_STATUS_OPEN.equals(currentEvent.getStatus());
+                    btnOpenAttendance.setVisibility(isOpen ? View.VISIBLE : View.GONE);
                     layoutOrganizerActions.setVisibility(isOpen ? View.VISIBLE : View.GONE);
                 });
     }
@@ -125,7 +124,26 @@ public class EventDetailActivity extends AppCompatActivity {
 
                     int max = currentEvent != null ? currentEvent.getMaxParticipants() : 0;
                     tvRegHeader.setText("Danh sách sinh viên đăng ký (" + registrationList.size() + "/" + max + ")");
+                    updateEventMeta();
                 });
+    }
+
+    private void updateEventMeta() {
+        if (currentEvent == null) return;
+        String pointInfo = "+" + currentEvent.getPoints() + " điểm " + currentEvent.getPointType()
+                + (currentEvent.getCriterionName() != null ? " (" + currentEvent.getCriterionName() + ")" : "");
+        String statusText = EventHelper.getRegistrationStatusLabel(currentEvent, System.currentTimeMillis());
+
+        tvDetailMeta.setText(
+                "• Đăng ký: " + DateTimeUtils.formatTimeRange(
+                        currentEvent.getRegistrationStartTime(), currentEvent.getRegistrationEndTime()) + "\n"
+                        + "• Diễn ra: " + DateTimeUtils.formatTimeRange(
+                        currentEvent.getStartTime(), currentEvent.getEndTime()) + "\n"
+                        + "• Địa điểm: " + currentEvent.getLocation() + "\n"
+                        + "• Quy đổi: " + pointInfo + "\n"
+                        + "• Số lượng: " + registrationList.size() + "/" + currentEvent.getMaxParticipants() + " SV\n"
+                        + "• Trạng thái: " + statusText
+        );
     }
 
     private void confirmCancelEvent() {

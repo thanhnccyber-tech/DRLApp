@@ -18,6 +18,7 @@ import com.example.drlapp.models.Event;
 import com.example.drlapp.models.Semester;
 import com.example.drlapp.utils.Constants;
 import com.example.drlapp.utils.DateTimeUtils;
+import com.example.drlapp.utils.EventHelper;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -36,7 +37,7 @@ public class CreateEditEventActivity extends AppCompatActivity {
 
     private Spinner spinnerSemester, spinnerCriterion;
     private TextInputEditText edtTitle, edtDescription, edtLocation, edtMaxParticipants, edtPoints;
-    private MaterialButton btnStartTime, btnEndTime, btnSaveEvent;
+    private MaterialButton btnRegStartTime, btnRegEndTime, btnStartTime, btnEndTime, btnSaveEvent;
     private RadioGroup rgPointType;
     private LinearLayout layoutCriterion;
 
@@ -49,6 +50,8 @@ public class CreateEditEventActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private String editEventId;
     private Event existingEvent;
+    private long regStartTimeMillis = 0;
+    private long regEndTimeMillis = 0;
     private long startTimeMillis = 0;
     private long endTimeMillis = 0;
 
@@ -71,6 +74,8 @@ public class CreateEditEventActivity extends AppCompatActivity {
         edtLocation = findViewById(R.id.edtLocation);
         edtMaxParticipants = findViewById(R.id.edtMaxParticipants);
         edtPoints = findViewById(R.id.edtPoints);
+        btnRegStartTime = findViewById(R.id.btnRegStartTime);
+        btnRegEndTime = findViewById(R.id.btnRegEndTime);
         btnStartTime = findViewById(R.id.btnStartTime);
         btnEndTime = findViewById(R.id.btnEndTime);
         btnSaveEvent = findViewById(R.id.btnSaveEvent);
@@ -95,6 +100,16 @@ public class CreateEditEventActivity extends AppCompatActivity {
 
         rgPointType.setOnCheckedChangeListener((group, checkedId) ->
                 layoutCriterion.setVisibility(checkedId == R.id.rbDrl ? View.VISIBLE : View.GONE));
+
+        btnRegStartTime.setOnClickListener(v -> DateTimeUtils.pickDateTime(this, regStartTimeMillis, millis -> {
+            regStartTimeMillis = millis;
+            btnRegStartTime.setText("Mở ĐK: " + DateTimeUtils.formatDateTime(millis));
+        }));
+
+        btnRegEndTime.setOnClickListener(v -> DateTimeUtils.pickDateTime(this, regEndTimeMillis, millis -> {
+            regEndTimeMillis = millis;
+            btnRegEndTime.setText("Đóng ĐK: " + DateTimeUtils.formatDateTime(millis));
+        }));
 
         btnStartTime.setOnClickListener(v -> DateTimeUtils.pickDateTime(this, startTimeMillis, millis -> {
             startTimeMillis = millis;
@@ -174,10 +189,23 @@ public class CreateEditEventActivity extends AppCompatActivity {
             edtMaxParticipants.setText(String.valueOf(existingEvent.getMaxParticipants()));
             edtPoints.setText(String.valueOf(existingEvent.getPoints()));
 
+            regStartTimeMillis = existingEvent.getRegistrationStartTime();
+            regEndTimeMillis = existingEvent.getRegistrationEndTime();
+            if (regStartTimeMillis > 0) {
+                btnRegStartTime.setText("Mở ĐK: " + DateTimeUtils.formatDateTime(regStartTimeMillis));
+            }
+            if (regEndTimeMillis > 0) {
+                btnRegEndTime.setText("Đóng ĐK: " + DateTimeUtils.formatDateTime(regEndTimeMillis));
+            }
+
             startTimeMillis = existingEvent.getStartTime();
             endTimeMillis = existingEvent.getEndTime();
-            btnStartTime.setText("Bắt đầu: " + DateTimeUtils.formatDateTime(startTimeMillis));
-            btnEndTime.setText("Kết thúc: " + DateTimeUtils.formatDateTime(endTimeMillis));
+            if (startTimeMillis > 0) {
+                btnStartTime.setText("Bắt đầu: " + DateTimeUtils.formatDateTime(startTimeMillis));
+            }
+            if (endTimeMillis > 0) {
+                btnEndTime.setText("Kết thúc: " + DateTimeUtils.formatDateTime(endTimeMillis));
+            }
 
             rgPointType.check(Constants.POINT_TYPE_CTXH.equals(existingEvent.getPointType())
                     ? R.id.rbCtxh : R.id.rbDrl);
@@ -209,10 +237,14 @@ public class CreateEditEventActivity extends AppCompatActivity {
             Toast.makeText(this, "Vui lòng nhập đầy đủ các trường bắt buộc (*)", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (startTimeMillis <= 0 || endTimeMillis <= startTimeMillis) {
-            Toast.makeText(this, "Thời gian kết thúc phải sau thời gian bắt đầu", Toast.LENGTH_SHORT).show();
+
+        String timeError = EventHelper.validateEventTimes(
+                regStartTimeMillis, regEndTimeMillis, startTimeMillis, endTimeMillis);
+        if (timeError != null) {
+            Toast.makeText(this, timeError, Toast.LENGTH_SHORT).show();
             return;
         }
+
         if (isDrl && criterionList.isEmpty()) {
             Toast.makeText(this, "Học kỳ này chưa có tiêu chí ĐRL", Toast.LENGTH_SHORT).show();
             return;
@@ -237,6 +269,8 @@ public class CreateEditEventActivity extends AppCompatActivity {
         event.setTitle(title);
         event.setDescription(desc);
         event.setLocation(location);
+        event.setRegistrationStartTime(regStartTimeMillis);
+        event.setRegistrationEndTime(regEndTimeMillis);
         event.setStartTime(startTimeMillis);
         event.setEndTime(endTimeMillis);
         event.setMaxParticipants(maxParticipants);

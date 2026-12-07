@@ -24,6 +24,11 @@ public final class DateTimeUtils {
         return FORMAT_DATE_TIME.format(new Date(millis));
     }
 
+    public static String formatTimeRange(long startMillis, long endMillis) {
+        if (startMillis <= 0 || endMillis <= 0) return "--";
+        return formatDateTime(startMillis) + " - " + formatDateTime(endMillis);
+    }
+
     public static void pickDateTime(Context context, long initialMillis, OnDateTimeSelectedListener listener) {
         Calendar cal = Calendar.getInstance();
         if (initialMillis > 0) cal.setTimeInMillis(initialMillis);

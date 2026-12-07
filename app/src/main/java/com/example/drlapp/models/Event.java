@@ -9,6 +9,8 @@ public class Event {
     private String title;
     private String description;
     private String location;
+    private long registrationStartTime;
+    private long registrationEndTime;
     private long startTime;
     private long endTime;
     private int maxParticipants;
@@ -41,6 +43,12 @@ public class Event {
 
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
+
+    public long getRegistrationStartTime() { return registrationStartTime; }
+    public void setRegistrationStartTime(long registrationStartTime) { this.registrationStartTime = registrationStartTime; }
+
+    public long getRegistrationEndTime() { return registrationEndTime; }
+    public void setRegistrationEndTime(long registrationEndTime) { this.registrationEndTime = registrationEndTime; }
 
     public long getStartTime() { return startTime; }
     public void setStartTime(long startTime) { this.startTime = startTime; }
