@@ -1,11 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- White and black remain literal text colors; card backgrounds use surface_card. -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="blue_primary">#1565C0</color>
-    <color name="blue_dark">#0D47A1</color>
-    <color name="blue_light">#E3F2FD</color>
-    <color name="bg_screen">#F4F8FD</color>
-    <color name="text_secondary">#546E7A</color>
+    <color name="blue_primary">#1E6FD9</color>
+    <color name="blue_dark">#1454A6</color>
+    <color name="blue_light">#E7EFFB</color>
+    <color name="bg_screen">#F6F9FD</color>
+    <color name="surface_card">#FFFFFFFF</color>
+    <color name="primary_text">#202833</color>
+    <color name="text_secondary">#667085</color>
+    <color name="text_link">#176FE5</color>
+
+    <color name="green_ok">#2E7D32</color>
+    <color name="green_light">#E8F5E9</color>
+    <color name="orange_warn">#BE6500</color>
+    <color name="orange_light">#FFF3E0</color>
+    <color name="red_err">#C62828</color>
+    <color name="red_light">#FFEBEE</color>
+    <color name="grey_chip">#E7ECF3</color>
+    <color name="grey_text">#455A64</color>
+    <color name="gold">#F9A825</color>
+    <color name="silver">#90A4AE</color>
+    <color name="bronze">#BF7B4A</color>
+    <color name="nav_active_indicator">#E3ECFA</color>
+    <color name="nav_active_text">#1E6FD9</color>
+    <color name="nav_inactive_text">#7A8494</color>
+    <color name="card_stroke">#EEF1F5</color>
+    <color name="header_blue">#1E6FD9</color>
+    <color name="profile_text">#202833</color>
+    <color name="header_subtitle">#E7F0FF</color>
+    <color name="profile_stat_blue">#176FE5</color>
+    <color name="profile_stat_orange">#A85B00</color>
+    <color name="profile_stat_green">#16803D</color>
+    <color name="profile_caption">#667085</color>
+    <color name="profile_divider">#E5EAF1</color>
+    <color name="profile_icon_bg">#E5EDF9</color>
+    <color name="profile_icon_red_bg">#FCE5E5</color>
+    <color name="chip_bg_unchecked">#E2E6ED</color>
+    <color name="profile_icon_tint">#1672E8</color>
+    <color name="profile_chevron">#667085</color>
+    <color name="red_text">#D32F2F</color>
 </resources>

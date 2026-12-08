@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:letterSpacing="0.05"
             android:text="DRL APP"
-            android:textColor="@color/blue_primary"
+            android:textColor="@color/text_link"
             android:textSize="30sp"
             android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="@color/surface_card"
             app:cardCornerRadius="16dp"
             app:cardElevation="3dp"
             app:strokeColor="@color/blue_light"
@@ -100,7 +100,7 @@
                     android:layout_marginBottom="20dp"
                     android:paddingVertical="6dp"
                     android:text="Quên mật khẩu?"
-                    android:textColor="@color/blue_primary"
+                    android:textColor="@color/text_link"
                     android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton

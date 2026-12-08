@@ -1,12 +1,12 @@
 package com.example.drlapp.ui.organizer;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.drlapp.R;
@@ -38,10 +38,10 @@ public class RegistrationAdapter extends RecyclerView.Adapter<RegistrationAdapte
 
         if (Constants.REG_STATUS_ATTENDED.equals(reg.getStatus())) {
             holder.tvStatus.setText("Đã điểm danh");
-            holder.tvStatus.setTextColor(Color.parseColor("#2E7D32"));
+            holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.green_ok));
         } else {
             holder.tvStatus.setText("Đã đăng ký");
-            holder.tvStatus.setTextColor(Color.parseColor("#1565C0"));
+            holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.text_link));
         }
     }
 

@@ -101,7 +101,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:text="Mở ĐK *"
-                    android:textColor="@color/blue_primary"
+                    android:textColor="@color/text_link"
                     app:strokeColor="@color/blue_primary" />
 
                 <com.google.android.material.button.MaterialButton
@@ -112,7 +112,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:text="Đóng ĐK *"
-                    android:textColor="@color/blue_primary"
+                    android:textColor="@color/text_link"
                     app:strokeColor="@color/blue_primary" />
             </LinearLayout>
 
@@ -138,7 +138,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:text="Bắt đầu *"
-                    android:textColor="@color/blue_primary"
+                    android:textColor="@color/text_link"
                     app:strokeColor="@color/blue_primary" />
 
                 <com.google.android.material.button.MaterialButton
@@ -149,7 +149,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:text="Kết thúc *"
-                    android:textColor="@color/blue_primary"
+                    android:textColor="@color/text_link"
                     app:strokeColor="@color/blue_primary" />
             </LinearLayout>
 

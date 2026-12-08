@@ -1,12 +1,12 @@
 package com.example.drlapp.ui.organizer;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.drlapp.R;
@@ -58,11 +58,11 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         long now = System.currentTimeMillis();
         holder.tvStatus.setText(EventHelper.getRegistrationStatusLabel(e, now));
         if (Constants.EVENT_STATUS_CANCELLED.equals(e.getStatus())) {
-            holder.tvStatus.setTextColor(Color.RED);
+            holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.red_err));
         } else if (EventHelper.isRegistrationOpen(e, now)) {
-            holder.tvStatus.setTextColor(Color.parseColor("#1565C0"));
+            holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.text_link));
         } else {
-            holder.tvStatus.setTextColor(Color.DKGRAY);
+            holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.text_secondary));
         }
 
         holder.itemView.setOnClickListener(v -> listener.onEventClick(e));

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- High-contrast text colors. White stays white for text on blue headers/buttons. -->
+    <color name="black">#FFF1F5F9</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="blue_primary">#1E6FD9</color>
+    <color name="blue_dark">#AFCBEE</color>
+    <color name="blue_light">#1F3657</color>
+    <color name="bg_screen">#101827</color>
+    <color name="surface_card">#182333</color>
+    <color name="primary_text">#EDF2F8</color>
+    <color name="text_secondary">#AAB6C7</color>
+    <color name="text_link">#8AB8FF</color>
+
+    <color name="green_ok">#81D89A</color>
+    <color name="green_light">#173A2B</color>
+    <color name="orange_warn">#FFC36B</color>
+    <color name="orange_light">#3D2D18</color>
+    <color name="red_err">#FF8A8A</color>
+    <color name="red_light">#3A2025</color>
+    <color name="grey_chip">#2B374A</color>
+    <color name="grey_text">#D7E1EE</color>
+    <color name="gold">#FFD166</color>
+    <color name="silver">#BAC7D5</color>
+    <color name="bronze">#D99B72</color>
+    <color name="nav_active_indicator">#273D5A</color>
+    <color name="nav_active_text">#8AB8FF</color>
+    <color name="nav_inactive_text">#AAB6C7</color>
+    <color name="card_stroke">#2A374B</color>
+    <color name="header_blue">#1E6FD9</color>
+    <color name="profile_text">#EDF2F8</color>
+    <color name="header_subtitle">#E7F0FF</color>
+    <color name="profile_stat_blue">#8AB8FF</color>
+    <color name="profile_stat_orange">#FFC36B</color>
+    <color name="profile_stat_green">#81D89A</color>
+    <color name="profile_caption">#AAB6C7</color>
+    <color name="profile_divider">#334155</color>
+    <color name="profile_icon_bg">#233750</color>
+    <color name="profile_icon_red_bg">#40272B</color>
+    <color name="chip_bg_unchecked">#2B374A</color>
+    <color name="profile_icon_tint">#8AB8FF</color>
+    <color name="profile_chevron">#AAB6C7</color>
+    <color name="red_text">#FF8A8A</color>
+</resources>

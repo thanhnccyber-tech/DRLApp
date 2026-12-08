@@ -5,6 +5,7 @@ public class Semester {
     private String name;       // VD: Học kỳ 1 (2025 - 2026)
     private String schoolYear; // VD: 2025-2026
     private boolean active;    // Học kỳ đang mở hiện tại
+    private String status = com.example.drlapp.utils.Constants.SEMESTER_STATUS_OPEN; // OPEN / PROVISIONAL / FINAL
 
     public Semester() {}
 
@@ -26,6 +27,11 @@ public class Semester {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public String getStatus() {
+        return status != null ? status : com.example.drlapp.utils.Constants.SEMESTER_STATUS_OPEN;
+    }
+    public void setStatus(String status) { this.status = status; }
 
     @Override
     public String toString() {

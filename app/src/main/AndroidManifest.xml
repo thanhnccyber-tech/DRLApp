@@ -3,8 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
+        android:name=".DRLApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -28,10 +34,36 @@
         <activity android:name=".ui.organizer.OrganizerMainActivity" android:exported="false" />
         <activity android:name=".ui.admin.AdminMainActivity" android:exported="false" />
         <activity android:name=".ui.common.ProfileActivity" android:exported="false" />
+        <activity android:name=".ui.common.PersonalInfoActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.common.ChangePasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.admin.SemesterCriteriaActivity" android:exported="false" />
         <activity android:name=".ui.organizer.CreateEditEventActivity" android:exported="false" />
         <activity android:name=".ui.organizer.EventDetailActivity" android:exported="false" />
         <activity android:name=".ui.organizer.EventAttendanceActivity" android:exported="false" />
+
+        <!-- Phân hệ Sinh viên -->
+        <activity android:name=".ui.student.StudentEventDetailActivity" android:exported="false" />
+        <activity android:name=".ui.student.QrScanActivity" android:exported="false" />
+        <activity
+            android:name=".ui.student.SubmitEvidenceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.student.ScoreReviewActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.student.LeaderboardActivity" android:exported="false" />
+
+        <!-- Chụp ảnh minh chứng bằng camera hệ thống -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

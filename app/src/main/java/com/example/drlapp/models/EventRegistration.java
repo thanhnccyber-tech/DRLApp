@@ -15,6 +15,14 @@ public class EventRegistration {
     private long registeredAt;
     private long attendedAt;
 
+    // Dữ liệu sự kiện lưu kèm (denormalize) để tính điểm nhanh, không cần join với collection events
+    private String eventTitle;
+    private String semesterId;
+    private String pointType;
+    private String criterionId;
+    private String criterionName;
+    private int points;
+
     public EventRegistration() {}
 
     public String getId() { return id; }
@@ -49,4 +57,22 @@ public class EventRegistration {
 
     public long getAttendedAt() { return attendedAt; }
     public void setAttendedAt(long attendedAt) { this.attendedAt = attendedAt; }
+
+    public String getEventTitle() { return eventTitle; }
+    public void setEventTitle(String eventTitle) { this.eventTitle = eventTitle; }
+
+    public String getSemesterId() { return semesterId; }
+    public void setSemesterId(String semesterId) { this.semesterId = semesterId; }
+
+    public String getPointType() { return pointType; }
+    public void setPointType(String pointType) { this.pointType = pointType; }
+
+    public String getCriterionId() { return criterionId; }
+    public void setCriterionId(String criterionId) { this.criterionId = criterionId; }
+
+    public String getCriterionName() { return criterionName; }
+    public void setCriterionName(String criterionName) { this.criterionName = criterionName; }
+
+    public int getPoints() { return points; }
+    public void setPoints(int points) { this.points = points; }
 }
