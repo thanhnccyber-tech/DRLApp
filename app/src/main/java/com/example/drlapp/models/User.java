@@ -11,6 +11,10 @@ public class User {
     private String cohort;    // Khóa học
     private String avatarUrl;
     private boolean active = true;
+    private String fcmToken;
+
+    public String getFcmToken() { return fcmToken; }
+    public void setFcmToken(String fcmToken) { this.fcmToken = fcmToken; }
 
     public User() {}
 

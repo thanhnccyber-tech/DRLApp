@@ -42,4 +42,5 @@ public final class Constants {
 
     public static final int CTXH_REQUIRED_POINTS = 60;
     public static final int DRL_MAX_TOTAL = 100;
+    public static final String COL_NOTIFICATIONS = "notifications";         // Trung tâm thông báo (FR03)
 }

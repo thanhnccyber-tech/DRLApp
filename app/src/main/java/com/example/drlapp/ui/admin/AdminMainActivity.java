@@ -30,6 +30,15 @@ public class AdminMainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, SemesterCriteriaActivity.class)));
 
         findViewById(R.id.cardApproveProofs).setOnClickListener(v ->
-                Toast.makeText(this, "Sẵn sàng cho bước tiếp theo (FR14)", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, "Đang phát triển (FR14)", Toast.LENGTH_SHORT).show());
+
+        findViewById(R.id.cardScorePublish).setOnClickListener(v ->
+                Toast.makeText(this, "Đang phát triển (FR15)", Toast.LENGTH_SHORT).show());
+
+        findViewById(R.id.cardUserManagement).setOnClickListener(v ->
+                Toast.makeText(this, "Đang phát triển (FR16 - Tài khoản)", Toast.LENGTH_SHORT).show());
+
+        findViewById(R.id.cardStatistics).setOnClickListener(v ->
+                Toast.makeText(this, "Đang phát triển (FR16 - Thống kê)", Toast.LENGTH_SHORT).show());
     }
 }
