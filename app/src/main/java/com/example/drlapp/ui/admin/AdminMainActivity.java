@@ -33,7 +33,7 @@ public class AdminMainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ApproveProofsActivity.class)));
 
         findViewById(R.id.cardScorePublish).setOnClickListener(v ->
-                Toast.makeText(this, "Đang phát triển (FR15)", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, ScorePublishActivity.class)));
 
         findViewById(R.id.cardUserManagement).setOnClickListener(v ->
                 startActivity(new Intent(this, UserManagementActivity.class)));

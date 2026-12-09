@@ -76,6 +76,10 @@
         <activity
             android:name=".ui.admin.ApproveProofsActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.admin.ScorePublishActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
