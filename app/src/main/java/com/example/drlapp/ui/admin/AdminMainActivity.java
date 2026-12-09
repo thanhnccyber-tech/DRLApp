@@ -39,6 +39,6 @@ public class AdminMainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, UserManagementActivity.class)));
 
         findViewById(R.id.cardStatistics).setOnClickListener(v ->
-                Toast.makeText(this, "Đang phát triển (FR16 - Thống kê)", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, StatisticsActivity.class)));
     }
 }

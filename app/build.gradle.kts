@@ -56,4 +56,7 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
     implementation("androidx.camera:camera-view:$cameraxVersion")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+    // Thư viện vẽ biểu đồ cho màn hình Thống kê toàn trường
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 }

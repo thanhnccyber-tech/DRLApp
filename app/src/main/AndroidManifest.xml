@@ -68,6 +68,10 @@
         <activity
             android:name=".ui.admin.UserManagementActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.admin.StatisticsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
