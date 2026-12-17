@@ -6,4 +6,11 @@
         android:icon="@drawable/ic_person"
         android:title="Hồ sơ cá nhân"
         app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_notifications"
+        android:icon="@drawable/ic_notifications"
+        android:title="Thông báo"
+        app:showAsAction="always"
+        app:iconTint="@color/white"/>
 </menu>

@@ -11,6 +11,7 @@ import com.example.drlapp.R;
 import com.example.drlapp.ui.common.ProfileActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.example.drlapp.utils.NotificationHelper;
 
 /** Khung điều hướng của phân hệ Sinh viên: Trang chủ / Sự kiện / Điểm / Cá nhân. */
 public class StudentMainActivity extends AppCompatActivity {
@@ -25,6 +26,7 @@ public class StudentMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_main);
+        NotificationHelper.syncFcmToken();
 
         toolbar = findViewById(R.id.toolbar);
         bottomNav = findViewById(R.id.bottomNav);

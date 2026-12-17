@@ -30,6 +30,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
+import com.example.drlapp.utils.NotificationHelper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -288,6 +289,11 @@ public class ScorePublishActivity extends AppCompatActivity {
         batch.commit()
                 .addOnSuccessListener(unused -> {
                     syncStudentScore(item.studentUid, item.semesterId);
+                    NotificationHelper.sendInAppNotification(
+                            item.studentUid,
+                            "Khiếu nại được chấp nhận",
+                            "Admin phản hồi: " + reply + (addPoints > 0 ? " (Điều chỉnh +" + addPoints + " điểm)" : ""),
+                            "COMPLAINT");
                     toast("Đã chấp nhận khiếu nại");
                     loadPendingComplaints(item.semesterId);
                 })
@@ -316,6 +322,11 @@ public class ScorePublishActivity extends AppCompatActivity {
                     db.collection(Constants.COL_COMPLAINTS).document(item.id)
                             .update("status", "REJECTED", "adminReply", reply)
                             .addOnSuccessListener(unused -> {
+                                NotificationHelper.sendInAppNotification(
+                                        item.studentUid,
+                                        "Khiếu nại bị từ chối",
+                                        "Admin phản hồi: " + reply,
+                                        "COMPLAINT");
                                 toast("Đã từ chối khiếu nại");
                                 loadPendingComplaints(item.semesterId);
                             })

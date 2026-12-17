@@ -19,6 +19,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.example.drlapp.utils.NotificationHelper;
+import com.example.drlapp.ui.common.NotificationsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,9 +36,14 @@ public class OrganizerMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_organizer_main);
+        NotificationHelper.syncFcmToken();
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_notifications) {
+                startActivity(new Intent(this, NotificationsActivity.class));
+                return true;
+            }
             if (item.getItemId() == R.id.action_profile) {
                 startActivity(new Intent(this, ProfileActivity.class));
                 return true;

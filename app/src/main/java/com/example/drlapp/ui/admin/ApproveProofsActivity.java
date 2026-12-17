@@ -25,6 +25,7 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
+import com.example.drlapp.utils.NotificationHelper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -146,9 +147,12 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 .document(evidence.getId())
                 .update("status", Constants.EVIDENCE_APPROVED, "rejectReason", "")
                 .addOnSuccessListener(unused -> {
-                    if (evidence.getStudentUid() != null && evidence.getSemesterId() != null) {
-                        syncStudentScore(evidence.getStudentUid(), evidence.getSemesterId());
-                    }
+                    syncStudentScore(evidence.getStudentUid(), evidence.getSemesterId());
+                    NotificationHelper.sendInAppNotification(
+                            evidence.getStudentUid(),
+                            "Minh chứng đã được duyệt",
+                            "Minh chứng \"" + evidence.getTitle() + "\" đã được duyệt cộng +" + evidence.getPoints() + " điểm.",
+                            "EVIDENCE");
                     toast("Đã duyệt minh chứng");
                     loadPendingEvidences();
                 })
@@ -178,6 +182,11 @@ public class ApproveProofsActivity extends AppCompatActivity {
                             .document(evidence.getId())
                             .update("status", Constants.EVIDENCE_REJECTED, "rejectReason", reason)
                             .addOnSuccessListener(unused -> {
+                                NotificationHelper.sendInAppNotification(
+                                        evidence.getStudentUid(),
+                                        "Minh chứng bị từ chối",
+                                        "Minh chứng \"" + evidence.getTitle() + "\" bị từ chối. Lý do: " + reason,
+                                        "EVIDENCE");
                                 toast("Đã từ chối minh chứng");
                                 loadPendingEvidences();
                             })
@@ -289,10 +298,15 @@ public class ApproveProofsActivity extends AppCompatActivity {
 
                     batch.commit()
                             .addOnSuccessListener(unused -> {
-                                if (event.getSemesterId() != null) {
-                                    for (String uid : studentUids) {
+                                for (String uid : studentUids) {
+                                    if (event.getSemesterId() != null) {
                                         syncStudentScore(uid, event.getSemesterId());
                                     }
+                                    NotificationHelper.sendInAppNotification(
+                                            uid,
+                                            "Đã cộng điểm sự kiện",
+                                            "Bạn đã được duyệt cộng điểm tham gia sự kiện \"" + event.getTitle() + "\".",
+                                            "EVENT");
                                 }
                                 toast("Đã duyệt cộng điểm cho " + studentUids.size() + " sinh viên");
                                 loadEventProposals();
