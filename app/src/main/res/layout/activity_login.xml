@@ -13,31 +13,52 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Logo DRLApp -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="@color/surface_card"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="4dp"
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:id="@+id/imgLogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Logo DRL App"
+                android:scaleType="centerCrop"
+                android:src="@drawable/drlapp" />
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.05"
             android:text="DRL APP"
             android:textColor="@color/text_link"
-            android:textSize="30sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="28dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
             android:text="Hệ thống Quản lý Điểm rèn luyện và CTXH"
             android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="@color/surface_card"
             app:cardCornerRadius="16dp"
-            app:cardElevation="3dp"
-            app:strokeColor="@color/blue_light"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/card_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -51,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="20dp"
                     android:text="Đăng nhập"
-                    android:textColor="@color/blue_dark"
+                    android:textColor="@color/primary_text"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -70,7 +91,8 @@
                         android:id="@+id/edtEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textEmailAddress" />
+                        android:inputType="textEmailAddress"
+                        android:textColor="@color/primary_text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -89,7 +111,8 @@
                         android:id="@+id/edtPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textPassword" />
+                        android:inputType="textPassword"
+                        android:textColor="@color/primary_text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -108,6 +131,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:text="Đăng nhập"
+                    android:textColor="@color/white"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/blue_primary"
