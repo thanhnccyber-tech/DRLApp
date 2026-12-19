@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.drlapp.R;
 import com.example.drlapp.models.EventRegistration;
 import com.example.drlapp.utils.Constants;
+import com.example.drlapp.utils.UiHelper;
 
 import java.util.List;
 
@@ -38,9 +39,10 @@ public class RegistrationAdapter extends RecyclerView.Adapter<RegistrationAdapte
 
         if (Constants.REG_STATUS_ATTENDED.equals(reg.getStatus())) {
             holder.tvStatus.setText("Đã điểm danh");
-            holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.green_ok));
+            UiHelper.pill(holder.tvStatus, UiHelper.PILL_GREEN);
         } else {
             holder.tvStatus.setText("Đã đăng ký");
+            holder.tvStatus.setBackgroundResource(R.drawable.bg_pill_blue_light);
             holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.text_link));
         }
     }
@@ -55,7 +57,7 @@ public class RegistrationAdapter extends RecyclerView.Adapter<RegistrationAdapte
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvInfo, tvStatus;
+        final TextView tvName, tvInfo, tvStatus;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);

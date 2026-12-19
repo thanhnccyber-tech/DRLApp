@@ -7,7 +7,7 @@
     <color name="blue_primary">#1E6FD9</color>
     <color name="blue_dark">#1454A6</color>
     <color name="blue_light">#E7EFFB</color>
-    <color name="bg_screen">#F6F9FD</color>
+    <color name="bg_screen">#EBF0F6</color>
     <color name="surface_card">#FFFFFFFF</color>
     <color name="primary_text">#202833</color>
     <color name="text_secondary">#667085</color>
@@ -27,7 +27,7 @@
     <color name="nav_active_indicator">#E3ECFA</color>
     <color name="nav_active_text">#1E6FD9</color>
     <color name="nav_inactive_text">#7A8494</color>
-    <color name="card_stroke">#EEF1F5</color>
+    <color name="card_stroke">#D5DFEA</color>
     <color name="header_blue">#1E6FD9</color>
     <color name="profile_text">#202833</color>
     <color name="header_subtitle">#E7F0FF</color>
