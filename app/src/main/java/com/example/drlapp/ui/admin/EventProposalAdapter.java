@@ -1,5 +1,6 @@
 package com.example.drlapp.ui.admin;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.drlapp.R;
 import com.example.drlapp.models.Event;
+import com.example.drlapp.utils.Constants;
+import com.example.drlapp.utils.UiHelper;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
@@ -50,9 +53,17 @@ public class EventProposalAdapter extends RecyclerView.Adapter<EventProposalAdap
         ProposalItem item = items.get(position);
         Event ev = item.event;
 
-        h.tvEventTitle.setText(ev.getTitle() != null ? ev.getTitle() : "--");
-        h.tvEventMeta.setText("Đã điểm danh: " + item.attendedCount + " sinh viên (chờ duyệt cộng điểm)");
+        h.tvEventTitle.setText(!TextUtils.isEmpty(ev.getTitle()) ? ev.getTitle() : "--");
 
+        boolean isDrl = Constants.POINT_TYPE_DRL.equals(ev.getPointType());
+        String badge = "+" + ev.getPoints() + " " + (!TextUtils.isEmpty(ev.getPointType()) ? ev.getPointType() : "điểm");
+        if (isDrl && !TextUtils.isEmpty(ev.getCriterionName())) {
+            badge += " (" + ev.getCriterionName() + ")";
+        }
+        h.tvEventPoints.setText(badge);
+        UiHelper.pill(h.tvEventPoints, isDrl ? UiHelper.PILL_GREEN : UiHelper.PILL_ORANGE);
+
+        h.tvEventMeta.setText("Đã điểm danh: " + item.attendedCount + " SV · Chờ duyệt cộng điểm");
         h.btnApproveBatch.setOnClickListener(v -> listener.onApproveBatch(item));
     }
 
@@ -62,12 +73,13 @@ public class EventProposalAdapter extends RecyclerView.Adapter<EventProposalAdap
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView tvEventTitle, tvEventMeta;
+        final TextView tvEventTitle, tvEventPoints, tvEventMeta;
         final MaterialButton btnApproveBatch;
 
         ViewHolder(@NonNull View v) {
             super(v);
             tvEventTitle = v.findViewById(R.id.tvEventTitle);
+            tvEventPoints = v.findViewById(R.id.tvEventPoints);
             tvEventMeta = v.findViewById(R.id.tvEventMeta);
             btnApproveBatch = v.findViewById(R.id.btnApproveBatch);
         }

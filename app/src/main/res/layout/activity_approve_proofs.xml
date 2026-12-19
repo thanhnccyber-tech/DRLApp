@@ -21,7 +21,9 @@
         android:layout_height="wrap_content"
         android:background="@color/surface_card"
         app:tabIndicatorColor="@color/blue_primary"
-        app:tabSelectedTextColor="@color/blue_primary"
+        app:tabIndicatorFullWidth="false"
+        app:tabIndicatorHeight="3dp"
+        app:tabSelectedTextColor="@color/text_link"
         app:tabTextColor="@color/text_secondary">
 
         <com.google.android.material.tabs.TabItem
@@ -35,6 +37,11 @@
             android:text="Đề xuất sự kiện" />
     </com.google.android.material.tabs.TabLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/card_stroke" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -46,6 +53,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingHorizontal="16dp"
+            android:paddingTop="6dp"
             android:paddingBottom="24dp" />
 
         <TextView
@@ -53,8 +61,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="24dp"
             android:text="Không có mục nào đang chờ duyệt."
             android:textColor="@color/text_secondary"
+            android:textSize="14sp"
             android:visibility="gone" />
 
         <ProgressBar

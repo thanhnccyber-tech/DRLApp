@@ -84,7 +84,8 @@ public final class ScoreHelper {
                     QuerySnapshot regSnap = (QuerySnapshot) list.get(1);
                     for (DocumentSnapshot doc : regSnap.getDocuments()) {
                         EventRegistration reg = doc.toObject(EventRegistration.class);
-                        if (reg == null || !Constants.REG_STATUS_ATTENDED.equals(reg.getStatus())) continue;
+                        if (reg == null || !Constants.REG_STATUS_ATTENDED.equals(reg.getStatus())
+                                || !reg.isPointsApproved()) continue;
                         Item item = new Item();
                         item.title = reg.getEventTitle() != null ? reg.getEventTitle() : "Sự kiện";
                         item.source = "Sự kiện";

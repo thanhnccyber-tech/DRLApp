@@ -69,6 +69,7 @@ public final class StudentEventService {
             reg.put("status", Constants.REG_STATUS_REGISTERED);
             reg.put("registeredAt", System.currentTimeMillis());
             reg.put("attendedAt", 0L);
+            reg.put("pointsApproved", false);
             putEventSnapshot(reg, ev);
 
             tr.set(regRef, reg);

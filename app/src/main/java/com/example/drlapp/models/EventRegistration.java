@@ -22,6 +22,7 @@ public class EventRegistration {
     private String criterionId;
     private String criterionName;
     private int points;
+    private boolean pointsApproved;
 
     public EventRegistration() {}
 
@@ -75,4 +76,7 @@ public class EventRegistration {
 
     public int getPoints() { return points; }
     public void setPoints(int points) { this.points = points; }
+
+    public boolean isPointsApproved() { return pointsApproved; }
+    public void setPointsApproved(boolean pointsApproved) { this.pointsApproved = pointsApproved; }
 }

@@ -1,5 +1,6 @@
 package com.example.drlapp.ui.admin;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.drlapp.R;
 import com.example.drlapp.models.Evidence;
+import com.example.drlapp.utils.Constants;
 import com.example.drlapp.utils.UiHelper;
 import com.google.android.material.button.MaterialButton;
 
@@ -43,18 +45,57 @@ public class EvidenceAdminAdapter extends RecyclerView.Adapter<EvidenceAdminAdap
         Evidence e = items.get(position);
         h.tvTitle.setText(safe(e.getTitle()));
 
-        h.tvPoints.setText("+" + e.getPoints() + " điểm");
-        UiHelper.pill(h.tvPoints, UiHelper.PILL_BLUE);
+        bindPointBadge(h.tvPoints, e);
+        h.tvStudent.setText(formatStudentInfo(e));
 
-        h.tvStudent.setText("Mã SV (UID): " + safe(e.getStudentUid()));
-        h.tvDescription.setText(safe(e.getDescription()));
+        if (!TextUtils.isEmpty(e.getDescription())) {
+            h.tvDescription.setText(e.getDescription().trim());
+            h.tvDescription.setVisibility(View.VISIBLE);
+        } else {
+            h.tvDescription.setVisibility(View.GONE);
+        }
 
-        boolean hasImage = e.getImageUrl() != null && !e.getImageUrl().trim().isEmpty();
+        boolean hasImage = !TextUtils.isEmpty(e.getImageUrl());
         h.btnViewImage.setVisibility(hasImage ? View.VISIBLE : View.GONE);
 
         h.btnViewImage.setOnClickListener(v -> listener.onViewImage(e));
         h.btnApprove.setOnClickListener(v -> listener.onApprove(e));
         h.btnReject.setOnClickListener(v -> listener.onReject(e));
+    }
+
+    private void bindPointBadge(TextView tv, Evidence e) {
+        String type = e.getPointType();
+        boolean isDrl = Constants.POINT_TYPE_DRL.equals(type);
+        boolean isCtxh = Constants.POINT_TYPE_CTXH.equals(type);
+
+        StringBuilder badge = new StringBuilder();
+        if (e.getPoints() > 0) {
+            badge.append("+").append(e.getPoints()).append(" ");
+        }
+        badge.append(!TextUtils.isEmpty(type) ? type : "điểm");
+        if (isDrl && !TextUtils.isEmpty(e.getCriterionName())) {
+            badge.append(" (").append(e.getCriterionName()).append(")");
+        }
+
+        tv.setText(badge.toString());
+        if (isDrl) {
+            UiHelper.pill(tv, UiHelper.PILL_GREEN);
+        } else if (isCtxh) {
+            UiHelper.pill(tv, UiHelper.PILL_ORANGE);
+        } else {
+            UiHelper.pill(tv, UiHelper.PILL_BLUE);
+        }
+    }
+
+    private String formatStudentInfo(Evidence e) {
+        boolean hasName = !TextUtils.isEmpty(e.getFullName());
+        boolean hasMssv = !TextUtils.isEmpty(e.getStudentId());
+        if (hasName && hasMssv) {
+            return e.getFullName().trim() + " · MSSV: " + e.getStudentId().trim();
+        }
+        if (hasName) return e.getFullName().trim();
+        if (hasMssv) return "MSSV: " + e.getStudentId().trim();
+        return "UID: " + safe(e.getStudentUid());
     }
 
     @Override
