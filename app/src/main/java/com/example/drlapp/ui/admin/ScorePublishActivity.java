@@ -21,6 +21,7 @@ import com.example.drlapp.R;
 import com.example.drlapp.models.Semester;
 import com.example.drlapp.models.User;
 import com.example.drlapp.utils.Constants;
+import com.example.drlapp.utils.NotificationHelper;
 import com.example.drlapp.utils.ScoreHelper;
 import com.example.drlapp.utils.UiHelper;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -30,7 +31,6 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
-import com.example.drlapp.utils.NotificationHelper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,12 +40,12 @@ import java.util.Map;
 /** FR15: Công bố điểm dự kiến, xử lý khiếu nại & chốt sổ học kỳ. */
 public class ScorePublishActivity extends AppCompatActivity {
 
-    private static final String STATUS_OPEN = "OPEN";
-    private static final String STATUS_PROVISIONAL = "PROVISIONAL";
-    private static final String STATUS_FINAL = "FINAL";
+    private static final String STATUS_OPEN = Constants.SEMESTER_STATUS_OPEN;
+    private static final String STATUS_PROVISIONAL = Constants.SEMESTER_STATUS_PROVISIONAL;
+    private static final String STATUS_FINAL = Constants.SEMESTER_STATUS_FINAL;
 
     private Spinner spinnerSemester;
-    private TextView tvSemesterStatus, tvEmpty;
+    private TextView tvSemesterStatus, tvComplaintHeader, tvEmpty;
     private MaterialButton btnPublishProvisional, btnLockFinal;
     private ProgressBar progressBar;
 
@@ -69,6 +69,7 @@ public class ScorePublishActivity extends AppCompatActivity {
 
         spinnerSemester = findViewById(R.id.spinnerSemester);
         tvSemesterStatus = findViewById(R.id.tvSemesterStatus);
+        tvComplaintHeader = findViewById(R.id.tvComplaintHeader);
         btnPublishProvisional = findViewById(R.id.btnPublishProvisional);
         btnLockFinal = findViewById(R.id.btnLockFinal);
         tvEmpty = findViewById(R.id.tvEmpty);
@@ -209,19 +210,24 @@ public class ScorePublishActivity extends AppCompatActivity {
 
         db.collection(Constants.COL_COMPLAINTS)
                 .whereEqualTo("semesterId", semesterId)
-                .whereEqualTo("status", "PENDING")
+                .whereEqualTo("status", Constants.COMPLAINT_STATUS_PENDING)
                 .get()
                 .addOnSuccessListener(snapshots -> {
                     progressBar.setVisibility(View.GONE);
                     complaints.clear();
                     for (DocumentSnapshot doc : snapshots.getDocuments()) {
                         String uid = doc.getString("studentUid");
+                        String studentId = doc.getString("studentId");
+                        String fullName = doc.getString("fullName");
+                        String targetType = doc.getString("targetType");
+                        String targetLabel = doc.getString("targetLabel");
                         String reason = doc.getString("reason");
                         if (TextUtils.isEmpty(reason)) reason = doc.getString("content");
                         complaints.add(new ComplaintAdminAdapter.ComplaintItem(
-                                doc.getId(), uid, semesterId, reason));
+                                doc.getId(), uid, studentId, fullName, semesterId, targetType, targetLabel, reason));
                     }
                     adapter.notifyDataSetChanged();
+                    tvComplaintHeader.setText("Khiếu nại đang chờ xử lý (" + complaints.size() + ")");
                     tvEmpty.setVisibility(complaints.isEmpty() ? View.VISIBLE : View.GONE);
                 })
                 .addOnFailureListener(e -> {
@@ -270,7 +276,7 @@ public class ScorePublishActivity extends AppCompatActivity {
         WriteBatch batch = db.batch();
 
         DocumentReference complaintRef = db.collection(Constants.COL_COMPLAINTS).document(item.id);
-        batch.update(complaintRef, "status", "ACCEPTED", "adminReply", reply);
+        batch.update(complaintRef, "status", Constants.COMPLAINT_STATUS_ACCEPTED, "adminReply", reply);
 
         if (addPoints > 0) {
             DocumentReference evRef = db.collection(Constants.COL_EVIDENCES).document();
@@ -281,7 +287,7 @@ public class ScorePublishActivity extends AppCompatActivity {
             adjEvidence.put("title", "Điều chỉnh điểm từ khiếu nại");
             adjEvidence.put("description", reply);
             adjEvidence.put("points", addPoints);
-            adjEvidence.put("status", "APPROVED");
+            adjEvidence.put("status", Constants.EVIDENCE_STATUS_APPROVED);
             adjEvidence.put("createdAt", System.currentTimeMillis());
             batch.set(evRef, adjEvidence);
         }
@@ -320,7 +326,7 @@ public class ScorePublishActivity extends AppCompatActivity {
                     }
                     progressBar.setVisibility(View.VISIBLE);
                     db.collection(Constants.COL_COMPLAINTS).document(item.id)
-                            .update("status", "REJECTED", "adminReply", reply)
+                            .update("status", Constants.COMPLAINT_STATUS_REJECTED, "adminReply", reply)
                             .addOnSuccessListener(unused -> {
                                 NotificationHelper.sendInAppNotification(
                                         item.studentUid,
