@@ -3,6 +3,7 @@ package com.example.drlapp.ui.organizer;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -14,7 +15,9 @@ import com.example.drlapp.models.Event;
 import com.example.drlapp.utils.Constants;
 import com.example.drlapp.utils.DateTimeUtils;
 import com.example.drlapp.utils.EventHelper;
+import com.example.drlapp.utils.UiHelper;
 
+import java.util.Calendar;
 import java.util.List;
 
 public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> {
@@ -41,6 +44,25 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Event e = events.get(position);
+        boolean isDrl = Constants.POINT_TYPE_DRL.equals(e.getPointType());
+
+        if (e.getStartTime() > 0) {
+            Calendar cal = Calendar.getInstance();
+            cal.setTimeInMillis(e.getStartTime());
+            holder.tvDay.setText(String.valueOf(cal.get(Calendar.DAY_OF_MONTH)));
+            holder.tvMonth.setText("Th" + (cal.get(Calendar.MONTH) + 1));
+        } else {
+            holder.tvDay.setText("--");
+            holder.tvMonth.setText("");
+        }
+
+        holder.layoutDateBox.setBackgroundResource(
+                isDrl ? R.drawable.bg_date_box_green : R.drawable.bg_date_box_orange);
+        int dateColor = ContextCompat.getColor(
+                holder.itemView.getContext(), isDrl ? R.color.green_ok : R.color.orange_warn);
+        holder.tvDay.setTextColor(dateColor);
+        holder.tvMonth.setTextColor(dateColor);
+
         holder.tvTitle.setText(e.getTitle());
         holder.tvTime.setText(
                 "Đăng ký: " + DateTimeUtils.formatTimeRange(e.getRegistrationStartTime(), e.getRegistrationEndTime())
@@ -50,10 +72,11 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         holder.tvSlots.setText(e.getRegisteredCount() + "/" + e.getMaxParticipants() + " SV");
 
         String badge = "+" + e.getPoints() + " " + e.getPointType();
-        if (Constants.POINT_TYPE_DRL.equals(e.getPointType()) && e.getCriterionName() != null) {
+        if (isDrl && e.getCriterionName() != null) {
             badge += " (" + e.getCriterionName() + ")";
         }
         holder.tvPointBadge.setText(badge);
+        UiHelper.pill(holder.tvPointBadge, isDrl ? UiHelper.PILL_GREEN : UiHelper.PILL_ORANGE);
 
         long now = System.currentTimeMillis();
         holder.tvStatus.setText(EventHelper.getRegistrationStatusLabel(e, now));
@@ -74,10 +97,14 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvPointBadge, tvStatus, tvTitle, tvTime, tvLocation, tvSlots;
+        final LinearLayout layoutDateBox;
+        final TextView tvDay, tvMonth, tvPointBadge, tvStatus, tvTitle, tvTime, tvLocation, tvSlots;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
+            layoutDateBox = itemView.findViewById(R.id.layoutDateBox);
+            tvDay = itemView.findViewById(R.id.tvEventDay);
+            tvMonth = itemView.findViewById(R.id.tvEventMonth);
             tvPointBadge = itemView.findViewById(R.id.tvEventPointBadge);
             tvStatus = itemView.findViewById(R.id.tvEventStatus);
             tvTitle = itemView.findViewById(R.id.tvEventTitle);
