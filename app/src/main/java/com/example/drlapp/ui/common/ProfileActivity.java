@@ -161,6 +161,13 @@ public class ProfileActivity extends AppCompatActivity {
                     tvAvatarInitial.setText(initialOf(fullName));
                     tvStudentId.setText("MSSV " + studentId + " · Lớp " + className + " · Khoa " + faculty);
 
+                    if (isStudentRole(user.getRole())) {
+                        View.OnClickListener noEditAction = v ->
+                                Toast.makeText(this, "Thông tin cá nhân của sinh viên không được phép chỉnh sửa.", Toast.LENGTH_SHORT).show();
+                        imgAvatar.setOnClickListener(noEditAction);
+                        tvAvatarInitial.setOnClickListener(noEditAction);
+                    }
+
                     if (user.getAvatarUrl() != null && !user.getAvatarUrl().isEmpty()) {
                         imgAvatar.setVisibility(View.VISIBLE);
                         tvAvatarInitial.setVisibility(View.GONE);
@@ -292,6 +299,12 @@ public class ProfileActivity extends AppCompatActivity {
 
     private String safeText(String value) {
         return (value == null || value.trim().isEmpty()) ? "--" : value.trim();
+    }
+
+    private boolean isStudentRole(String role) {
+        if (android.text.TextUtils.isEmpty(role)) return true;
+        String normalized = role.trim().toLowerCase(java.util.Locale.ROOT);
+        return normalized.equals("student") || normalized.equals("sv") || normalized.equals("sinh viên");
     }
 
     private String initialOf(String name) {

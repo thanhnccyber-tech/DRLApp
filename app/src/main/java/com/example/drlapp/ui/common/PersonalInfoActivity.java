@@ -41,10 +41,12 @@ public class PersonalInfoActivity extends AppCompatActivity {
     private TextInputLayout tilEmailPassword;
     private MaterialButton btnSave;
     private ProgressBar progressBar;
+    private android.widget.TextView tvPersonalInfoHint;
 
     private FirebaseUser currentUser;
     private FirebaseFirestore db;
     private String originalEmail = "";
+    private String currentUserRole = "";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -72,10 +74,12 @@ public class PersonalInfoActivity extends AppCompatActivity {
         tilEmailPassword = findViewById(R.id.tilEmailPassword);
         btnSave = findViewById(R.id.btnSavePersonalInfo);
         progressBar = findViewById(R.id.progressPersonalInfo);
+        tvPersonalInfoHint = findViewById(R.id.tvPersonalInfoHint);
 
         edtEmail.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (isStudentRole(currentUserRole)) return;
                 boolean emailChanged = !s.toString().trim().equalsIgnoreCase(originalEmail);
                 tilEmailPassword.setVisibility(emailChanged ? View.VISIBLE : View.GONE);
                 if (!emailChanged && edtEmailPassword != null) edtEmailPassword.setText("");
@@ -103,6 +107,8 @@ public class PersonalInfoActivity extends AppCompatActivity {
                         return;
                     }
 
+                    currentUserRole = user.getRole();
+
                     setText(edtFullName, user.getFullName());
                     setText(edtStudentId, user.getStudentId());
                     originalEmail = firstNonEmpty(currentUser.getEmail(), user.getEmail());
@@ -117,6 +123,10 @@ public class PersonalInfoActivity extends AppCompatActivity {
                     tvAccountStatus.setText(user.isActive() ? "Đang hoạt động" : "Đã bị khóa");
                     tvAccountStatus.setTextColor(getColor(user.isActive() ? R.color.green_ok : R.color.red_err));
                     tilEmailPassword.setVisibility(View.GONE);
+
+                    if (isStudentRole(currentUserRole)) {
+                        makeReadOnly();
+                    }
                 })
                 .addOnFailureListener(error -> {
                     setBusy(false);
@@ -124,7 +134,41 @@ public class PersonalInfoActivity extends AppCompatActivity {
                 });
     }
 
+    private boolean isStudentRole(String role) {
+        if (TextUtils.isEmpty(role)) return true;
+        String normalized = role.trim().toLowerCase(java.util.Locale.ROOT);
+        return normalized.equals("student") || normalized.equals("sv") || normalized.equals("sinh viên");
+    }
+
+    private void makeReadOnly() {
+        setFieldReadOnly(edtFullName);
+        setFieldReadOnly(edtStudentId);
+        setFieldReadOnly(edtEmail);
+        setFieldReadOnly(edtClassName);
+        setFieldReadOnly(edtFaculty);
+        setFieldReadOnly(edtCohort);
+
+        if (btnSave != null) btnSave.setVisibility(View.GONE);
+        if (tilEmailPassword != null) tilEmailPassword.setVisibility(View.GONE);
+        if (tvPersonalInfoHint != null) {
+            tvPersonalInfoHint.setText("Thông tin cá nhân của sinh viên do nhà trường quản lý và không thể tự chỉnh sửa.");
+        }
+    }
+
+    private void setFieldReadOnly(TextInputEditText editText) {
+        if (editText == null) return;
+        editText.setEnabled(false);
+        editText.setFocusable(false);
+        editText.setFocusableInTouchMode(false);
+        editText.setLongClickable(false);
+    }
+
     private void saveProfile() {
+        if (isStudentRole(currentUserRole)) {
+            Toast.makeText(this, "Thông tin cá nhân của sinh viên không được phép chỉnh sửa.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String fullName = valueOf(edtFullName);
         String studentId = valueOf(edtStudentId);
         String newEmail = valueOf(edtEmail);

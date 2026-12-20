@@ -32,9 +32,10 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvPersonalInfoHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Cập nhật thông tin tài khoản sinh viên của bạn. Những thay đổi sẽ được lưu vào hồ sơ."
+                android:text="Thông tin cá nhân của sinh viên do nhà trường quản lý và không thể tự chỉnh sửa."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
