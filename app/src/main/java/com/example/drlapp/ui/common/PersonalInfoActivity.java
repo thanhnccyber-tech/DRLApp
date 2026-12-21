@@ -28,10 +28,9 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.HashMap;
 import java.util.Map;
 
-// Màn hình xem và cập nhật thông tin cá nhân
+/** Trang xem và cập nhật thông tin hồ sơ của người dùng đang đăng nhập. */
 public class PersonalInfoActivity extends AppCompatActivity {
 
-    // Khai báo View giao diện
     private TextInputEditText edtFullName;
     private TextInputEditText edtStudentId;
     private TextInputEditText edtEmail;
@@ -42,18 +41,18 @@ public class PersonalInfoActivity extends AppCompatActivity {
     private TextInputLayout tilEmailPassword;
     private MaterialButton btnSave;
     private ProgressBar progressBar;
+    private android.widget.TextView tvPersonalInfoHint;
 
-    // Khai báo Firebase
     private FirebaseUser currentUser;
     private FirebaseFirestore db;
     private String originalEmail = "";
+    private String currentUserRole = "";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_personal_info);
 
-        // Lấy người dùng hiện tại
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             AuthHelper.logout(this);
@@ -62,11 +61,9 @@ public class PersonalInfoActivity extends AppCompatActivity {
         }
         db = FirebaseFirestore.getInstance();
 
-        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbarPersonalInfo);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        // Ánh xạ View giao diện
         edtFullName = findViewById(R.id.edtFullName);
         edtStudentId = findViewById(R.id.edtStudentId);
         edtEmail = findViewById(R.id.edtEmail);
@@ -77,11 +74,12 @@ public class PersonalInfoActivity extends AppCompatActivity {
         tilEmailPassword = findViewById(R.id.tilEmailPassword);
         btnSave = findViewById(R.id.btnSavePersonalInfo);
         progressBar = findViewById(R.id.progressPersonalInfo);
+        tvPersonalInfoHint = findViewById(R.id.tvPersonalInfoHint);
 
-        // Lắng nghe đổi email để hiện ô nhập mật khẩu xác nhận
         edtEmail.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (isStudentRole(currentUserRole)) return;
                 boolean emailChanged = !s.toString().trim().equalsIgnoreCase(originalEmail);
                 tilEmailPassword.setVisibility(emailChanged ? View.VISIBLE : View.GONE);
                 if (!emailChanged && edtEmailPassword != null) edtEmailPassword.setText("");
@@ -89,12 +87,10 @@ public class PersonalInfoActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) { }
         });
 
-        // Sự kiện lưu thông tin
         btnSave.setOnClickListener(v -> saveProfile());
         loadProfile();
     }
 
-    // Tải thông tin cá nhân từ Firestore
     private void loadProfile() {
         setBusy(true);
         db.collection(Constants.COL_USERS).document(currentUser.getUid())
@@ -111,6 +107,8 @@ public class PersonalInfoActivity extends AppCompatActivity {
                         return;
                     }
 
+                    currentUserRole = user.getRole();
+
                     setText(edtFullName, user.getFullName());
                     setText(edtStudentId, user.getStudentId());
                     originalEmail = firstNonEmpty(currentUser.getEmail(), user.getEmail());
@@ -125,6 +123,10 @@ public class PersonalInfoActivity extends AppCompatActivity {
                     tvAccountStatus.setText(user.isActive() ? "Đang hoạt động" : "Đã bị khóa");
                     tvAccountStatus.setTextColor(getColor(user.isActive() ? R.color.green_ok : R.color.red_err));
                     tilEmailPassword.setVisibility(View.GONE);
+
+                    if (isStudentRole(currentUserRole)) {
+                        makeReadOnly();
+                    }
                 })
                 .addOnFailureListener(error -> {
                     setBusy(false);
@@ -132,8 +134,41 @@ public class PersonalInfoActivity extends AppCompatActivity {
                 });
     }
 
-    // Lưu thông tin cá nhân và cập nhật email nếu thay đổi
+    private boolean isStudentRole(String role) {
+        if (TextUtils.isEmpty(role)) return true;
+        String normalized = role.trim().toLowerCase(java.util.Locale.ROOT);
+        return normalized.equals("student") || normalized.equals("sv") || normalized.equals("sinh viên");
+    }
+
+    private void makeReadOnly() {
+        setFieldReadOnly(edtFullName);
+        setFieldReadOnly(edtStudentId);
+        setFieldReadOnly(edtEmail);
+        setFieldReadOnly(edtClassName);
+        setFieldReadOnly(edtFaculty);
+        setFieldReadOnly(edtCohort);
+
+        if (btnSave != null) btnSave.setVisibility(View.GONE);
+        if (tilEmailPassword != null) tilEmailPassword.setVisibility(View.GONE);
+        if (tvPersonalInfoHint != null) {
+            tvPersonalInfoHint.setText("Thông tin cá nhân của sinh viên do nhà trường quản lý và không thể tự chỉnh sửa.");
+        }
+    }
+
+    private void setFieldReadOnly(TextInputEditText editText) {
+        if (editText == null) return;
+        editText.setEnabled(false);
+        editText.setFocusable(false);
+        editText.setFocusableInTouchMode(false);
+        editText.setLongClickable(false);
+    }
+
     private void saveProfile() {
+        if (isStudentRole(currentUserRole)) {
+            Toast.makeText(this, "Thông tin cá nhân của sinh viên không được phép chỉnh sửa.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String fullName = valueOf(edtFullName);
         String studentId = valueOf(edtStudentId);
         String newEmail = valueOf(edtEmail);
@@ -195,7 +230,6 @@ public class PersonalInfoActivity extends AppCompatActivity {
         }
     }
 
-    // Lưu tài liệu người dùng lên Firestore
     private void saveUserDocument(Map<String, Object> updates, boolean emailWasChanged) {
         db.collection(Constants.COL_USERS).document(currentUser.getUid())
                 .update(updates)
@@ -217,28 +251,23 @@ public class PersonalInfoActivity extends AppCompatActivity {
                 });
     }
 
-    // Trạng thái xử lý
     private void setBusy(boolean busy) {
         progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
         btnSave.setEnabled(!busy);
     }
 
-    // Gán chuỗi an toàn
     private void setText(TextInputEditText editText, String value) {
         editText.setText(value == null ? "" : value);
     }
 
-    // Lấy chuỗi cắt khoảng trắng
     private String valueOf(TextInputEditText editText) {
         return editText.getText() == null ? "" : editText.getText().toString().trim();
     }
 
-    // Lấy chuỗi thô
     private String rawValueOf(TextInputEditText editText) {
         return editText.getText() == null ? "" : editText.getText().toString();
     }
 
-    // Chuyển đổi tên vai trò sang tiếng Việt
     private String displayRole(String role) {
         if (TextUtils.isEmpty(role)) return "Sinh viên";
         String normalized = role.trim().toLowerCase(java.util.Locale.ROOT);
@@ -248,7 +277,6 @@ public class PersonalInfoActivity extends AppCompatActivity {
         return role;
     }
 
-    // Lấy chuỗi không rỗng đầu tiên
     private String firstNonEmpty(String first, String second) {
         if (!TextUtils.isEmpty(first)) return first;
         return second == null ? "" : second;
