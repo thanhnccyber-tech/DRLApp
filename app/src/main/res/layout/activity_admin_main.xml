@@ -12,7 +12,6 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <!-- Header cong đồng bộ với Ban tổ chức & Sinh viên -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="136dp"
@@ -96,7 +95,6 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- 3 thẻ KPI nổi -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -263,7 +261,6 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Danh mục chức năng -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -275,7 +272,6 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <!-- FR13: Học kỳ & Khung tiêu chí -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSemesterCriteria"
             android:layout_width="match_parent"
@@ -344,7 +340,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- FR14: Duyệt minh chứng & đề xuất -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardApproveProofs"
             android:layout_width="match_parent"
@@ -413,7 +408,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- FR15: Công bố, khiếu nại, chốt sổ -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardScorePublish"
             android:layout_width="match_parent"
@@ -482,7 +476,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- FR16: Quản lý tài khoản -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardUserManagement"
             android:layout_width="match_parent"
@@ -551,7 +544,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- FR16: Thống kê toàn trường -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardStatistics"
             android:layout_width="match_parent"

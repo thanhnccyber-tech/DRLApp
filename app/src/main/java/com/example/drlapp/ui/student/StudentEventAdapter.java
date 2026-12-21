@@ -22,17 +22,21 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+// Adapter hiển thị danh sách sự kiện dành cho Sinh viên
 public class StudentEventAdapter extends RecyclerView.Adapter<StudentEventAdapter.ViewHolder> {
 
+    // Interface sự kiện click item
     public interface OnEventClickListener {
         void onEventClick(Event event);
     }
 
+    // Khai báo biến
     private final List<Event> events;
-    private final Map<String, String> registrationStatus; // eventId -> REGISTERED / ATTENDED
+    private final Map<String, String> registrationStatus;
     private final OnEventClickListener listener;
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
 
+    // Khởi tạo Adapter
     public StudentEventAdapter(List<Event> events, Map<String, String> registrationStatus,
                                OnEventClickListener listener) {
         this.events = events;
@@ -40,6 +44,7 @@ public class StudentEventAdapter extends RecyclerView.Adapter<StudentEventAdapte
         this.listener = listener;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -47,11 +52,13 @@ public class StudentEventAdapter extends RecyclerView.Adapter<StudentEventAdapte
         return new ViewHolder(v);
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         Event e = events.get(position);
         boolean isDrl = Constants.POINT_TYPE_DRL.equals(e.getPointType());
 
+        // Hộp ngày tháng
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(e.getStartTime());
         h.tvDay.setText(String.valueOf(cal.get(Calendar.DAY_OF_MONTH)));
@@ -61,31 +68,40 @@ public class StudentEventAdapter extends RecyclerView.Adapter<StudentEventAdapte
         h.tvDay.setTextColor(dateColor);
         h.tvMonth.setTextColor(dateColor);
 
+        // Thông tin sự kiện và địa điểm
         h.tvTitle.setText(e.getTitle());
         h.tvSubtitle.setText(e.getLocation() + " · " + timeFormat.format(new Date(e.getStartTime())));
 
+        // Huy hiệu điểm số
         h.tvPointBadge.setText(StudentEventHelper.pointBadge(e));
         UiHelper.pill(h.tvPointBadge, isDrl ? UiHelper.PILL_GREEN : UiHelper.PILL_ORANGE);
 
+        // Số chỗ đăng ký
         h.tvSlots.setText(e.getRegisteredCount() + "/" + e.getMaxParticipants() + " SV");
 
+        // Nhãn trạng thái đăng ký của sinh viên
         StudentEventHelper.Action action = StudentEventHelper.resolve(
                 e, registrationStatus.get(e.getId()), System.currentTimeMillis());
         h.tvAction.setText(action.label);
         UiHelper.pill(h.tvAction, action.pillKind);
 
+        // Sự kiện click item
         h.itemView.setOnClickListener(v -> listener.onEventClick(e));
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return events.size();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final LinearLayout layoutDateBox;
         final TextView tvDay, tvMonth, tvTitle, tvSubtitle, tvPointBadge, tvAction, tvSlots;
 
+        // Ánh xạ View
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             layoutDateBox = itemView.findViewById(R.id.layoutDateBox);

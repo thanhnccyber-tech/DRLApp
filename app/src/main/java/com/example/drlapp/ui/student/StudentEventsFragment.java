@@ -36,19 +36,22 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** FR04: danh sách sự kiện, tìm kiếm, lọc theo trạng thái và loại điểm (ĐRL / CTXH). */
+// Fragment danh sách sự kiện cho Sinh viên (tìm kiếm & lọc theo trạng thái/loại điểm)
 public class StudentEventsFragment extends Fragment {
 
+    // Khai báo danh sách và Map lượt đăng ký
     private final List<Event> allEvents = new ArrayList<>();
     private final List<Event> shownEvents = new ArrayList<>();
     private final Map<String, String> registrationStatus = new HashMap<>();
 
+    // Khai báo View giao diện và Adapter
     private StudentEventAdapter adapter;
     private TextView tvEmptyState;
     private ProgressBar progressBar;
     private TextInputEditText edtSearch;
     private ChipGroup chipGroupStatus, chipGroupType;
 
+    // Khai báo Listeners Firestore
     private ListenerRegistration eventListener, regListener;
     private boolean eventsLoaded = false;
 
@@ -63,12 +66,14 @@ public class StudentEventsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Ánh xạ View giao diện
         tvEmptyState = view.findViewById(R.id.tvEmptyState);
         progressBar = view.findViewById(R.id.progressBar);
         edtSearch = view.findViewById(R.id.edtSearch);
         chipGroupStatus = view.findViewById(R.id.chipGroupStatus);
         chipGroupType = view.findViewById(R.id.chipGroupType);
 
+        // Cấu hình RecyclerView
         RecyclerView rv = view.findViewById(R.id.rvEvents);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new StudentEventAdapter(shownEvents, registrationStatus, event -> {
@@ -78,6 +83,7 @@ public class StudentEventsFragment extends Fragment {
         });
         rv.setAdapter(adapter);
 
+        // Lắng nghe từ khóa tìm kiếm và chọn Chip lọc
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -86,9 +92,11 @@ public class StudentEventsFragment extends Fragment {
         chipGroupStatus.setOnCheckedStateChangeListener((group, ids) -> applyFilters());
         chipGroupType.setOnCheckedStateChangeListener((group, ids) -> applyFilters());
 
+        // Lắng nghe dữ liệu
         listenData();
     }
 
+    // Lắng nghe sự kiện và trạng thái đăng ký cá nhân theo thời gian thực
     private void listenData() {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         String uid = FirebaseAuth.getInstance().getUid();
@@ -130,6 +138,7 @@ public class StudentEventsFragment extends Fragment {
                 });
     }
 
+    // Lọc sự kiện theo tiêu chí chọn
     private void applyFilters() {
         if (!eventsLoaded || !isAdded()) return;
         long now = System.currentTimeMillis();
@@ -153,7 +162,7 @@ public class StudentEventsFragment extends Fragment {
                 statusOk = Constants.REG_STATUS_ATTENDED.equals(reg);
             } else if (statusChip == R.id.chipAll) {
                 statusOk = true;
-            } else { // Sắp diễn ra
+            } else {
                 statusOk = !ended;
             }
             if (!statusOk) continue;
@@ -178,7 +187,7 @@ public class StudentEventsFragment extends Fragment {
         tvEmptyState.setVisibility(shownEvents.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    /** Bỏ dấu + chữ thường để tìm kiếm tiếng Việt không phân biệt dấu. */
+    // Chuẩn hóa chuỗi tiếng Việt không dấu cho tìm kiếm
     private static String normalize(String s) {
         String n = Normalizer.normalize(s, Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
@@ -186,6 +195,7 @@ public class StudentEventsFragment extends Fragment {
         return n.toLowerCase(Locale.ROOT).trim();
     }
 
+    // Hủy listeners khi Fragment bị onDestroyView
     @Override
     public void onDestroyView() {
         super.onDestroyView();

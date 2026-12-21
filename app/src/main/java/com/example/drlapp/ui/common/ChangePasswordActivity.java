@@ -18,9 +18,10 @@ import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
-/** Trang đổi mật khẩu: xác thực mật khẩu hiện tại trước khi cập nhật mật khẩu mới. */
+// Màn hình đổi mật khẩu người dùng
 public class ChangePasswordActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện
     private TextInputEditText edtCurrentPassword;
     private TextInputEditText edtNewPassword;
     private TextInputEditText edtConfirmPassword;
@@ -33,6 +34,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_change_password);
 
+        // Lấy người dùng hiện tại
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             AuthHelper.logout(this);
@@ -40,17 +42,22 @@ public class ChangePasswordActivity extends AppCompatActivity {
             return;
         }
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbarChangePassword);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View
         edtCurrentPassword = findViewById(R.id.edtCurrentPassword);
         edtNewPassword = findViewById(R.id.edtNewPassword);
         edtConfirmPassword = findViewById(R.id.edtConfirmPassword);
         btnUpdate = findViewById(R.id.btnUpdatePassword);
         progressBar = findViewById(R.id.progressChangePassword);
+
+        // Sự kiện đổi mật khẩu
         btnUpdate.setOnClickListener(v -> changePassword());
     }
 
+    // Thực hiện xác thực và đổi mật khẩu trên Firebase Auth
     private void changePassword() {
         String currentPassword = valueOf(edtCurrentPassword);
         String newPassword = valueOf(edtNewPassword);
@@ -101,11 +108,13 @@ public class ChangePasswordActivity extends AppCompatActivity {
                 });
     }
 
+    // Trạng thái xử lý
     private void setBusy(boolean busy) {
         progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
         btnUpdate.setEnabled(!busy);
     }
 
+    // Lấy chuỗi text an toàn
     private String valueOf(TextInputEditText editText) {
         return editText.getText() == null ? "" : editText.getText().toString();
     }

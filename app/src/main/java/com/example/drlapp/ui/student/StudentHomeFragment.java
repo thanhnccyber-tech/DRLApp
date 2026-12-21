@@ -34,17 +34,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Trang chủ sinh viên: thông tin điểm, sự kiện sắp diễn ra và khu vực thông báo. */
+// Fragment Trang chủ dành cho Sinh viên (Tổng quan điểm & Sự kiện sắp diễn ra)
 public class StudentHomeFragment extends Fragment {
 
+    // Khai báo View giao diện
     private TextView tvName, tvStudentInfo, tvHomeDrl, tvHomeGrade, tvHomeSemester,
             tvHomeCtxh, tvHomeCtxhNote, tvUpcomingEmpty, tvAvatarInitial;
     private LinearProgressIndicator progressHomeCtxh;
 
+    // Khai báo danh sách và Adapter sự kiện sắp tới
     private final List<Event> upcoming = new ArrayList<>();
     private final Map<String, String> regStatus = new HashMap<>();
     private StudentEventAdapter adapter;
 
+    // Khai báo dữ liệu người dùng và học kỳ
     private User user;
     private Semester semester;
 
@@ -59,6 +62,7 @@ public class StudentHomeFragment extends Fragment {
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(v, savedInstanceState);
 
+        // Ánh xạ View giao diện
         tvName = v.findViewById(R.id.tvName);
         tvStudentInfo = v.findViewById(R.id.tvStudentInfo);
         tvAvatarInitial = v.findViewById(R.id.btnHomeProfile);
@@ -75,6 +79,7 @@ public class StudentHomeFragment extends Fragment {
         tvUpcomingEmpty = v.findViewById(R.id.tvUpcomingEmpty);
         progressHomeCtxh = v.findViewById(R.id.progressHomeCtxh);
 
+        // Cấu hình RecyclerView sự kiện sắp diễn ra
         RecyclerView rv = v.findViewById(R.id.rvUpcoming);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new StudentEventAdapter(upcoming, regStatus, event -> {
@@ -84,12 +89,14 @@ public class StudentHomeFragment extends Fragment {
         });
         rv.setAdapter(adapter);
 
+        // Sự kiện chuyển sang Tab danh sách sự kiện
         v.findViewById(R.id.tvSeeAllEvents).setOnClickListener(x -> {
             if (getActivity() instanceof StudentMainActivity) {
                 ((StudentMainActivity) getActivity()).openEventsTab();
             }
         });
 
+        // Tải thông tin người dùng
         UserSession.load(new UserSession.Callback() {
             @Override
             public void onLoaded(User u) {
@@ -114,6 +121,7 @@ public class StudentHomeFragment extends Fragment {
         if (user != null) reload();
     }
 
+    // Tải lại tổng điểm và sự kiện sắp tới
     private void reload() {
         SemesterHelper.loadAll(new SemesterHelper.Callback() {
             @Override
@@ -143,6 +151,7 @@ public class StudentHomeFragment extends Fragment {
         loadUpcoming();
     }
 
+    // Tải danh sách tối đa 3 sự kiện sắp diễn ra
     private void loadUpcoming() {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         Tasks.whenAllSuccess(
@@ -170,10 +179,12 @@ public class StudentHomeFragment extends Fragment {
         });
     }
 
+    // Chuỗi an toàn
     private static String safe(String s) {
         return s != null ? s : "--";
     }
 
+    // Lấy ký tự đầu cho Avatar
     private static String initialOf(String name) {
         if (name == null || name.trim().isEmpty() || "--".equals(name)) return "SV";
         String trimmed = name.trim();

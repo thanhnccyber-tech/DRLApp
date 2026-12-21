@@ -24,12 +24,14 @@ import com.google.firebase.firestore.WriteBatch;
 import java.util.ArrayList;
 import java.util.List;
 
-/** FR03: Trung tâm thông báo dùng chung cho Sinh viên, BTC và Admin. */
+// Màn hình Trung tâm thông báo hệ thống
 public class NotificationsActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện
     private TextView tvEmpty;
     private ProgressBar progressBar;
 
+    // Khai báo danh sách và Adapter thông báo
     private final List<AppNotification> items = new ArrayList<>();
     private NotificationAdapter adapter;
     private FirebaseFirestore db;
@@ -40,24 +42,31 @@ public class NotificationsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View
         tvEmpty = findViewById(R.id.tvEmpty);
         progressBar = findViewById(R.id.progressBar);
 
+        // Cấu hình RecyclerView
         RecyclerView rv = findViewById(R.id.rvNotifications);
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new NotificationAdapter(items, this::markAsRead);
         rv.setAdapter(adapter);
 
+        // Sự kiện đánh dấu đã đọc tất cả
         findViewById(R.id.btnMarkAllRead).setOnClickListener(v -> markAllAsRead());
 
+        // Lắng nghe danh sách thông báo
         listenNotifications();
     }
 
+    // Lắng nghe danh sách thông báo cá nhân từ Firestore
     private void listenNotifications() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (TextUtils.isEmpty(uid)) {
@@ -88,6 +97,7 @@ public class NotificationsActivity extends AppCompatActivity {
                 });
     }
 
+    // Đánh dấu 1 thông báo là đã đọc
     private void markAsRead(AppNotification item) {
         if (item.isRead() || TextUtils.isEmpty(item.getId())) return;
         db.collection(Constants.COL_NOTIFICATIONS)
@@ -95,6 +105,7 @@ public class NotificationsActivity extends AppCompatActivity {
                 .update("read", true);
     }
 
+    // Đánh dấu tất cả thông báo là đã đọc bằng WriteBatch
     private void markAllAsRead() {
         WriteBatch batch = db.batch();
         boolean hasUnread = false;
@@ -110,6 +121,7 @@ public class NotificationsActivity extends AppCompatActivity {
                         Toast.makeText(this, "Đã đánh dấu tất cả là đã đọc", Toast.LENGTH_SHORT).show());
     }
 
+    // Hủy listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

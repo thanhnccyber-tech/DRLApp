@@ -35,26 +35,31 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 
-/** Hồ sơ cá nhân dùng chung; chế độ sinh viên hiển thị thêm thanh điều hướng dưới. */
+// Màn hình hồ sơ cá nhân và cài đặt ứng dụng
 public class ProfileActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số SharedPreferences
     private static final String PREFS_PROFILE = "profile_preferences";
     private static final String KEY_DARK_MODE = "dark_mode";
     private static final String KEY_HIDE_RANK = "hide_rank";
 
+    // Khai báo View giao diện
     private ShapeableImageView imgAvatar;
     private TextView tvFullName, tvStudentId, tvAvatarInitial;
     private TextView tvProfileDrl, tvProfileCtxh, tvProfileEvents;
     private ProgressBar progressBar;
     private SwitchMaterial switchDarkMode;
 
+    // Khai báo Firebase và Preferences
     private FirebaseUser currentUser;
     private FirebaseFirestore db;
     private SharedPreferences preferences;
 
+    // ActivityResultLauncher chọn ảnh đại diện
     private final ActivityResultLauncher<String> pickImageLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::uploadAvatar);
 
+    // ActivityResultLauncher cập nhật thông tin cá nhân
     private final ActivityResultLauncher<Intent> personalInfoLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) loadUserProfile();
@@ -66,6 +71,7 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
+        // Lấy người dùng hiện tại
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             AuthHelper.logout(this);
@@ -73,6 +79,7 @@ public class ProfileActivity extends AppCompatActivity {
         }
         db = FirebaseFirestore.getInstance();
 
+        // Ánh xạ View giao diện
         imgAvatar = findViewById(R.id.imgAvatar);
         tvAvatarInitial = findViewById(R.id.tvAvatarInitial);
         tvFullName = findViewById(R.id.tvFullName);
@@ -83,14 +90,17 @@ public class ProfileActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         switchDarkMode = findViewById(R.id.switchDarkMode);
 
+        // Thiết lập thanh điều hướng và nút chức năng
         setupNavigation();
         setupProfileActions();
         setupDarkModeSwitch();
 
+        // Tải thông tin người dùng và thống kê
         loadUserProfile();
         loadProfileStats();
     }
 
+    // Thiết lập điều hướng tùy theo vai trò
     private void setupNavigation() {
         BottomNavigationView profileNav = findViewById(R.id.profileBottomNav);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -118,6 +128,7 @@ public class ProfileActivity extends AppCompatActivity {
         }
     }
 
+    // Thiết lập hành động cho các mục trong hồ sơ
     private void setupProfileActions() {
         View.OnClickListener pickAction = v -> pickImageLauncher.launch("image/*");
         imgAvatar.setOnClickListener(pickAction);
@@ -133,6 +144,7 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.btnLogout).setOnClickListener(v -> AuthHelper.logout(this));
     }
 
+    // Cấu hình công tắc chế độ tối (Dark mode)
     private void setupDarkModeSwitch() {
         switchDarkMode.setChecked(preferences.getBoolean(KEY_DARK_MODE, false));
         switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -143,6 +155,7 @@ public class ProfileActivity extends AppCompatActivity {
         });
     }
 
+    // Tải thông tin người dùng từ Firestore
     private void loadUserProfile() {
         setLoading(true);
         db.collection(Constants.COL_USERS).document(currentUser.getUid())
@@ -176,7 +189,7 @@ public class ProfileActivity extends AppCompatActivity {
                 });
     }
 
-    /** Đồng bộ 3 số liệu trên thẻ đầu trang với dữ liệu học kỳ và điểm danh thực tế. */
+    // Đồng bộ số liệu thống kê điểm ĐRL, CTXH và số sự kiện tham gia
     private void loadProfileStats() {
         SemesterHelper.loadAll(new SemesterHelper.Callback() {
             @Override
@@ -191,14 +204,14 @@ public class ProfileActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(String message) {
-                        // Giữ số 0 mặc định nếu chưa có dữ liệu điểm.
+                        // Giữ số 0 mặc định
                     }
                 });
             }
 
             @Override
             public void onError(String message) {
-                // Vẫn tiếp tục tải số sự kiện đã tham gia ở bên dưới.
+                // Tiếp tục tải số sự kiện
             }
         });
 
@@ -216,6 +229,7 @@ public class ProfileActivity extends AppCompatActivity {
                 });
     }
 
+    // Hiển thị hộp thoại cài đặt thông báo
     private void showNotificationSettingsDialog() {
         String[] items = {"Thông báo sự kiện", "Thông báo cập nhật điểm", "Thông báo hệ thống"};
         String[] keys = {"notify_events", "notify_scores", "notify_system"};
@@ -237,6 +251,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Hiển thị hộp thoại ngôn ngữ
     private void showLanguageDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Ngôn ngữ")
@@ -245,6 +260,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Hiển thị hộp thoại quyền riêng tư
     private void showPrivacyDialog() {
         boolean currentlyHidden = preferences.getBoolean(KEY_HIDE_RANK, false);
         String[] options = {"Hiển thị thứ hạng của tôi", "Ẩn thứ hạng của tôi"};
@@ -261,6 +277,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Tải ảnh đại diện lên Cloudinary và cập nhật URL vào Firestore
     private void uploadAvatar(Uri uri) {
         if (uri == null) return;
         setLoading(true);
@@ -290,15 +307,18 @@ public class ProfileActivity extends AppCompatActivity {
         });
     }
 
+    // Chuỗi văn bản an toàn
     private String safeText(String value) {
         return (value == null || value.trim().isEmpty()) ? "--" : value.trim();
     }
 
+    // Chữ cái đầu tiên của tên cho Avatar dạng ký tự
     private String initialOf(String name) {
         if (name == null || name.trim().isEmpty() || "--".equals(name)) return "SV";
         return name.trim().substring(0, 1).toUpperCase(java.util.Locale.getDefault());
     }
 
+    // Trạng thái tải dữ liệu
     private void setLoading(boolean loading) {
         progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
     }

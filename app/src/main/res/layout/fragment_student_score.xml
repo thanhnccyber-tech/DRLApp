@@ -55,7 +55,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- ===== Điểm rèn luyện (FR07) ===== -->
             <LinearLayout
                 android:id="@+id/sectionDrl"
                 android:layout_width="match_parent"
@@ -229,7 +228,6 @@
                     android:nestedScrollingEnabled="false" />
             </LinearLayout>
 
-            <!-- ===== Công tác xã hội (FR07) ===== -->
             <LinearLayout
                 android:id="@+id/sectionCtxh"
                 android:layout_width="match_parent"

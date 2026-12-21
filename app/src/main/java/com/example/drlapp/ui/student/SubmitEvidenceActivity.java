@@ -42,12 +42,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * FR06: nộp minh chứng hoạt động ngoài trường — chụp/chọn ảnh (upload qua CloudinaryHelper),
- * chọn tiêu chí điểm, gửi phiếu ở trạng thái PENDING chờ Thành viên 3 / cán bộ duyệt.
- */
+// Màn hình nộp minh chứng hoạt động ngoài trường cho Sinh viên
 public class SubmitEvidenceActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện
     private MaterialAutoCompleteTextView dropSemester, dropCriterion;
     private TextInputLayout tilTitle, tilDate;
     private TextInputEditText edtTitle, edtDescription, edtDate;
@@ -56,29 +54,34 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
     private MaterialButton btnSubmit, btnCamera, btnGallery;
     private ProgressBar progressBar;
 
+    // Khai báo danh sách dữ liệu và Adapter lịch sử minh chứng
     private final List<Semester> semesters = new ArrayList<>();
     private final List<Criterion> criteria = new ArrayList<>();
     private final List<Evidence> history = new ArrayList<>();
     private EvidenceAdapter historyAdapter;
 
+    // Khai báo biến
     private Semester selectedSemester;
-    private int selectedCriterionIndex = -1; // criteria.size() nghĩa là CTXH
+    private int selectedCriterionIndex = -1;
     private long activityTime = 0;
     private Uri imageUri;
     private Uri cameraOutputUri;
     private User user;
     private ListenerRegistration historyListener;
 
+    // Launchers chọn ảnh từ thư viện
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) setImage(uri);
             });
 
+    // Launchers chụp ảnh từ Camera
     private final ActivityResultLauncher<Uri> takePicture =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
                 if (ok && cameraOutputUri != null) setImage(cameraOutputUri);
             });
 
+    // Launcher quyền Camera
     private final ActivityResultLauncher<String> cameraPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) launchCamera();
@@ -91,9 +94,11 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_submit_evidence);
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         dropSemester = findViewById(R.id.dropSemester);
         dropCriterion = findViewById(R.id.dropCriterion);
         tilTitle = findViewById(R.id.tilTitle);
@@ -109,11 +114,13 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         btnGallery = findViewById(R.id.btnGallery);
         progressBar = findViewById(R.id.progressBar);
 
+        // Cấu hình RecyclerView lịch sử minh chứng đã nộp
         RecyclerView rv = findViewById(R.id.rvEvidences);
         rv.setLayoutManager(new LinearLayoutManager(this));
         historyAdapter = new EvidenceAdapter(history);
         rv.setAdapter(historyAdapter);
 
+        // Sự kiện các nút bấm
         edtDate.setOnClickListener(v -> DateTimeUtils.pickDateTime(this, activityTime, millis -> {
             activityTime = millis;
             edtDate.setText(DateTimeUtils.formatDateTime(millis));
@@ -123,6 +130,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         btnCamera.setOnClickListener(v -> cameraPermission.launch(Manifest.permission.CAMERA));
         btnSubmit.setOnClickListener(v -> submit());
 
+        // Tải thông tin người dùng
         UserSession.load(new UserSession.Callback() {
             @Override
             public void onLoaded(User u) {
@@ -138,8 +146,9 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         });
     }
 
-    // ---------- Dữ liệu ----------
+    // Tải dữ liệu
 
+    // Tải danh sách học kỳ
     private void loadSemesters() {
         SemesterHelper.loadAll(new SemesterHelper.Callback() {
             @Override
@@ -163,6 +172,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         });
     }
 
+    // Tải danh sách tiêu chí rèn luyện
     private void loadCriteria() {
         criteria.clear();
         selectedCriterionIndex = -1;
@@ -190,6 +200,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
                 });
     }
 
+    // Bơm tiêu chí vào Dropdown
     private void bindCriterionDropdown() {
         List<String> labels = new ArrayList<>();
         for (Criterion c : criteria) {
@@ -199,6 +210,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         UiHelper.bindDropdown(dropCriterion, labels, -1, pos -> selectedCriterionIndex = pos);
     }
 
+    // Lắng nghe lịch sử các minh chứng đã nộp của sinh viên
     private void listenHistory() {
         historyListener = FirebaseFirestore.getInstance().collection(Constants.COL_EVIDENCES)
                 .whereEqualTo("studentUid", user.getUid())
@@ -218,8 +230,9 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
                 });
     }
 
-    // ---------- Ảnh ----------
+    // Chụp và chọn ảnh minh chứng
 
+    // Khởi chạy ứng dụng Camera
     private void launchCamera() {
         try {
             File dir = new File(getCacheDir(), "evidence");
@@ -235,6 +248,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         }
     }
 
+    // Gán ảnh chọn được lên ImageView
     private void setImage(Uri uri) {
         imageUri = uri;
         imgPreview.setVisibility(View.VISIBLE);
@@ -242,8 +256,9 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         Glide.with(this).load(uri).into(imgPreview);
     }
 
-    // ---------- Gửi ----------
+    // Gửi minh chứng
 
+    // Kiểm tra và thực hiện tải ảnh lên Cloudinary
     private void submit() {
         tilTitle.setError(null);
         tilDate.setError(null);
@@ -291,6 +306,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         });
     }
 
+    // Lưu minh chứng lên Firestore ở trạng thái PENDING
     private void saveEvidence(String title, String desc, String imageUrl) {
         Evidence ev = new Evidence();
         ev.setStudentUid(user.getUid());
@@ -328,6 +344,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
                 });
     }
 
+    // Reset lại Form nhập dữ liệu
     private void resetForm() {
         edtTitle.setText("");
         edtDescription.setText("");
@@ -338,6 +355,7 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         tvImagePlaceholder.setVisibility(View.VISIBLE);
     }
 
+    // Trạng thái gửi
     private void setSubmitting(boolean submitting) {
         progressBar.setVisibility(submitting ? View.VISIBLE : View.INVISIBLE);
         btnSubmit.setEnabled(!submitting);
@@ -345,10 +363,12 @@ public class SubmitEvidenceActivity extends AppCompatActivity {
         btnGallery.setEnabled(!submitting);
     }
 
+    // Hiển thị Toast
     private void toast(String m) {
         Toast.makeText(this, m, Toast.LENGTH_LONG).show();
     }
 
+    // Hủy listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

@@ -5,14 +5,17 @@ import androidx.annotation.NonNull;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
+// Service nhận thông báo đẩy ngầm từ Firebase Cloud Messaging (FCM)
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
+    // Cập nhật token FCM khi có mới
     @Override
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
         NotificationHelper.saveTokenForCurrentUser(token);
     }
 
+    // Nhận thông báo và hiển thị lên thanh trạng thái
     @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
         super.onMessageReceived(message);

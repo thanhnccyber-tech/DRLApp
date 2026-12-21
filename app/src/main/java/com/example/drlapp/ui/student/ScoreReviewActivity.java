@@ -42,14 +42,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * FR08: khi học kỳ ở trạng thái công bố dự kiến (PROVISIONAL) sinh viên có thể
- * "Xác nhận bảng điểm" hoặc gửi khiếu nại kèm ảnh minh chứng (qua Cloudinary).
- */
+// Màn hình kiểm tra, xác nhận bảng điểm và gửi khiếu nại điểm số
 public class ScoreReviewActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_SEMESTER_ID = "extra_semester_id";
 
+    // Khai báo View giao diện
     private MaterialAutoCompleteTextView dropSemester, dropTarget;
     private TextView tvTotal, tvGrade, tvCtxhNote, tvStatus, tvStateMessage, tvEmptyComplaints, btnAttach;
     private TextInputLayout tilReason;
@@ -59,20 +58,23 @@ public class ScoreReviewActivity extends AppCompatActivity {
     private View layoutComplaintForm;
     private ProgressBar progressBar;
 
+    // Khai báo danh sách và Adapter khiếu nại
     private final List<Semester> semesters = new ArrayList<>();
     private final List<Criterion> criteria = new ArrayList<>();
     private final List<Complaint> complaints = new ArrayList<>();
     private ComplaintAdapter complaintAdapter;
 
+    // Khai báo dữ liệu người dùng và học kỳ
     private User user;
     private Semester selectedSemester;
     private ScoreHelper.Result lastResult;
     private boolean confirmed = false;
-    private int selectedTarget = -1; // 0..criteria.size()-1 = tiêu chí ĐRL, criteria.size() = CTXH
+    private int selectedTarget = -1;
     private Uri attachUri;
     private ListenerRegistration complaintListener;
     private int loadToken = 0;
 
+    // Launcher chọn ảnh đính kèm
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri == null) return;
@@ -88,9 +90,11 @@ public class ScoreReviewActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_score_review);
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         dropSemester = findViewById(R.id.dropSemester);
         dropTarget = findViewById(R.id.dropTarget);
         tvTotal = findViewById(R.id.tvTotal);
@@ -109,16 +113,19 @@ public class ScoreReviewActivity extends AppCompatActivity {
         layoutComplaintForm = findViewById(R.id.layoutComplaintForm);
         progressBar = findViewById(R.id.progressBar);
 
+        // Cấu hình RecyclerView khiếu nại
         RecyclerView rv = findViewById(R.id.rvComplaints);
         rv.setLayoutManager(new LinearLayoutManager(this));
         complaintAdapter = new ComplaintAdapter(complaints);
         rv.setAdapter(complaintAdapter);
 
+        // Sự kiện các nút bấm
         btnAttach.setOnClickListener(v -> pickImage.launch("image/*"));
         btnRemoveAttach.setOnClickListener(v -> clearAttachment());
         btnConfirm.setOnClickListener(v -> confirmScores());
         btnSubmitComplaint.setOnClickListener(v -> submitComplaint());
 
+        // Tải thông tin người dùng
         UserSession.load(new UserSession.Callback() {
             @Override
             public void onLoaded(User u) {
@@ -134,8 +141,9 @@ public class ScoreReviewActivity extends AppCompatActivity {
         });
     }
 
-    // ---------- Tải dữ liệu ----------
+    // Tải dữ liệu
 
+    // Tải danh sách học kỳ
     private void loadSemesters() {
         SemesterHelper.loadAll(new SemesterHelper.Callback() {
             @Override
@@ -165,12 +173,13 @@ public class ScoreReviewActivity extends AppCompatActivity {
         });
     }
 
+    // Tải dữ liệu bảng điểm học kỳ được chọn
     private void loadSemesterData() {
         if (selectedSemester == null) {
             renderState();
             return;
         }
-        final int token = ++loadToken; // bỏ kết quả cũ nếu sinh viên đổi học kỳ giữa chừng
+        final int token = ++loadToken;
         confirmed = false;
         lastResult = null;
         renderState();
@@ -201,6 +210,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
         });
     }
 
+    // Bơm danh sách tiêu chí/mục khiếu nại vào Dropdown
     private void bindTargetDropdown() {
         selectedTarget = -1;
         List<String> labels = new ArrayList<>();
@@ -209,6 +219,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
         UiHelper.bindDropdown(dropTarget, labels, -1, pos -> selectedTarget = pos);
     }
 
+    // Lắng nghe danh sách khiếu nại của sinh viên
     private void listenComplaints() {
         complaintListener = FirebaseFirestore.getInstance().collection(Constants.COL_COMPLAINTS)
                 .whereEqualTo("studentUid", user.getUid())
@@ -228,7 +239,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
                 });
     }
 
-    // ---------- Hiển thị trạng thái ----------
+    // Hiển thị trạng thái
 
     private boolean isProvisional() {
         return selectedSemester != null
@@ -246,6 +257,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
         return false;
     }
 
+    // Cập nhật trạng thái hiển thị giao diện
     private void renderState() {
         if (lastResult != null) {
             tvTotal.setText(String.valueOf(lastResult.drlTotal));
@@ -280,8 +292,9 @@ public class ScoreReviewActivity extends AppCompatActivity {
         layoutComplaintForm.setVisibility(canAct ? View.VISIBLE : View.GONE);
     }
 
-    // ---------- Xác nhận ----------
+    // Xác nhận bảng điểm
 
+    // Hộp thoại xác nhận bảng điểm
     private void confirmScores() {
         if (lastResult == null || selectedSemester == null) return;
         if (hasPendingComplaint()) {
@@ -297,6 +310,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Lưu phiếu xác nhận bảng điểm lên Firestore
     private void doConfirm() {
         Map<String, Object> data = new HashMap<>();
         data.put("semesterId", selectedSemester.getId());
@@ -325,8 +339,9 @@ public class ScoreReviewActivity extends AppCompatActivity {
                 });
     }
 
-    // ---------- Khiếu nại ----------
+    // Khiếu nại điểm số
 
+    // Thực hiện gửi khiếu nại
     private void submitComplaint() {
         tilReason.setError(null);
         String reason = edtReason.getText() != null ? edtReason.getText().toString().trim() : "";
@@ -357,6 +372,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
         });
     }
 
+    // Lưu đơn khiếu nại lên Firestore
     private void saveComplaint(String reason, String imageUrl) {
         Complaint c = new Complaint();
         c.setStudentUid(user.getUid());
@@ -395,6 +411,7 @@ public class ScoreReviewActivity extends AppCompatActivity {
                 });
     }
 
+    // Xóa ảnh đính kèm
     private void clearAttachment() {
         attachUri = null;
         imgAttach.setVisibility(View.GONE);
@@ -402,15 +419,18 @@ public class ScoreReviewActivity extends AppCompatActivity {
         btnRemoveAttach.setVisibility(View.GONE);
     }
 
+    // Trạng thái gửi đơn
     private void setSubmitting(boolean submitting) {
         progressBar.setVisibility(submitting ? View.VISIBLE : View.INVISIBLE);
         btnSubmitComplaint.setEnabled(!submitting);
     }
 
+    // Hiển thị Toast
     private void toast(String m) {
         Toast.makeText(this, m, Toast.LENGTH_LONG).show();
     }
 
+    // Hủy listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

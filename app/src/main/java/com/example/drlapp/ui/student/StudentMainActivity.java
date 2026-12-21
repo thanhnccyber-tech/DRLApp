@@ -13,12 +13,14 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.example.drlapp.utils.NotificationHelper;
 
-/** Khung điều hướng của phân hệ Sinh viên: Trang chủ / Sự kiện / Điểm / Cá nhân. */
+// Màn hình chính khung điều hướng của phân hệ Sinh viên
 public class StudentMainActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_OPEN_TAB = "open_student_tab";
     public static final String EXTRA_STUDENT_MODE = "student_profile_mode";
 
+    // Khai báo View giao diện
     private MaterialToolbar toolbar;
     private BottomNavigationView bottomNav;
 
@@ -26,14 +28,19 @@ public class StudentMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_main);
+
+        // Đồng bộ token FCM cho thông báo
         NotificationHelper.syncFcmToken();
 
+        // Ánh xạ View giao diện
         toolbar = findViewById(R.id.toolbar);
         bottomNav = findViewById(R.id.bottomNav);
 
+        // Cấu hình nút Back trên Toolbar
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
         toolbar.setNavigationOnClickListener(v -> bottomNav.setSelectedItemId(R.id.nav_home));
 
+        // Thiết lập sự kiện chọn tab ở Thanh điều hướng dưới (BottomNavigationView)
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_profile) {
@@ -46,6 +53,7 @@ public class StudentMainActivity extends AppCompatActivity {
             return true;
         });
 
+        // Chọn Tab mặc định từ Intent
         int startTab = getIntent().getIntExtra(EXTRA_OPEN_TAB, R.id.nav_home);
         if (savedInstanceState == null) {
             bottomNav.setSelectedItemId(startTab);
@@ -62,10 +70,12 @@ public class StudentMainActivity extends AppCompatActivity {
         bottomNav.setSelectedItemId(tab);
     }
 
+    // Mở chuyển trực tiếp sang Tab Sự kiện
     public void openEventsTab() {
         bottomNav.setSelectedItemId(R.id.nav_events);
     }
 
+    // Chuyển đổi Fragment hiển thị tương ứng với Tab chọn
     private void show(int itemId) {
         Fragment fragment;
         if (itemId == R.id.nav_events) {
@@ -81,6 +91,7 @@ public class StudentMainActivity extends AppCompatActivity {
         updateToolbar(itemId);
     }
 
+    // Cập nhật giao diện Toolbar theo Tab chọn
     private void updateToolbar(int itemId) {
         if (itemId == R.id.nav_home) {
             toolbar.setVisibility(View.GONE);

@@ -12,17 +12,20 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import java.util.EnumMap;
 import java.util.Map;
 
+// Class bổ trợ sinh và xác thực mã QR điểm danh động
 public final class QrCodeHelper {
-    public static final long QR_REFRESH_INTERVAL_MS = 30_000L;
+    public static final long QR_REFRESH_INTERVAL_MS = 30_000L; // Tự đổi mã mỗi 30 giây
     private static final String PREFIX = "DRL";
 
     private QrCodeHelper() {}
 
+    // Sinh chuỗi mã hóa bảo mật thời gian thực
     public static String buildDynamicPayload(String eventId, String qrSecret, long timestampMillis) {
         long timeWindow = timestampMillis / QR_REFRESH_INTERVAL_MS;
         return PREFIX + "|" + eventId + "|" + qrSecret + "|" + timeWindow;
     }
 
+    // Kiểm tra tính hợp lệ và thời hạn của mã QR
     public static boolean isValidPayload(String rawContent, String expectedEventId, String expectedSecret) {
         if (rawContent == null || expectedEventId == null || expectedSecret == null) return false;
         String[] parts = rawContent.split("\\|");
@@ -38,6 +41,7 @@ public final class QrCodeHelper {
         }
     }
 
+    // Tạo hình ảnh Bitmap mã QR từ chuỗi
     public static Bitmap generateQrBitmap(String content, int sizePx) {
         try {
             Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);

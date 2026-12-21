@@ -1,6 +1,8 @@
 package com.example.drlapp.models;
 
+// Model biểu diễn thông tin người dùng trong hệ thống
 public class User {
+    // Khai báo thuộc tính
     private String uid;
     private String studentId; // MSSV hoặc Mã cán bộ
     private String fullName;
@@ -13,10 +15,12 @@ public class User {
     private boolean active = true;
     private String fcmToken;
 
+    // Khởi tạo mặc định
+    public User() {}
+
+    // Getter và Setter
     public String getFcmToken() { return fcmToken; }
     public void setFcmToken(String fcmToken) { this.fcmToken = fcmToken; }
-
-    public User() {}
 
     public String getUid() { return uid; }
     public void setUid(String uid) { this.uid = uid; }

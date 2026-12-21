@@ -1,14 +1,18 @@
 package com.example.drlapp.models;
 
+// Model biểu diễn thông tin học kỳ
 public class Semester {
+    // Khai báo thuộc tính
     private String id;
     private String name;       // VD: Học kỳ 1 (2025 - 2026)
     private String schoolYear; // VD: 2025-2026
     private boolean active;    // Học kỳ đang mở hiện tại
-    private String status = com.example.drlapp.utils.Constants.SEMESTER_STATUS_OPEN; // OPEN / PROVISIONAL / FINAL
+    private String status = com.example.drlapp.utils.Constants.SEMESTER_STATUS_OPEN;
 
+    // Khởi tạo mặc định
     public Semester() {}
 
+    // Khởi tạo đầy đủ tham số
     public Semester(String id, String name, String schoolYear, boolean active) {
         this.id = id;
         this.name = name;
@@ -16,6 +20,7 @@ public class Semester {
         this.active = active;
     }
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

@@ -47,27 +47,28 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * FR05: quét mã QR động bằng CameraX + ML Kit, đối chiếu tính hợp lệ (đúng sự kiện, đúng secret,
- * còn trong cửa sổ 30 giây) rồi ghi nhận tham gia bằng Firestore Transaction.
- */
+// Màn hình quét mã QR động bằng CameraX và ML Kit
 public class QrScanActivity extends AppCompatActivity {
 
-    /** Không bắt buộc. Có giá trị thì chỉ chấp nhận mã QR của sự kiện này. */
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_EVENT_ID = "extra_event_id";
 
+    // Khai báo View giao diện
     private PreviewView previewView;
     private TextView tvEventTitle, tvEventSub, tvStatus, tvCameraHint;
     private ProgressBar progressBar;
 
+    // Khai báo biến dữ liệu
     private String expectedEventId;
     private User user;
 
+    // Khai báo CameraX & Barcode Scanner
     private ExecutorService analysisExecutor;
     private BarcodeScanner scanner;
     private final AtomicBoolean scanning = new AtomicBoolean(false);
     private final Handler handler = new Handler(Looper.getMainLooper());
 
+    // Quyền truy cập Camera
     private final ActivityResultLauncher<String> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
@@ -84,9 +85,11 @@ public class QrScanActivity extends AppCompatActivity {
 
         expectedEventId = getIntent().getStringExtra(EXTRA_EVENT_ID);
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         previewView = findViewById(R.id.previewView);
         tvEventTitle = findViewById(R.id.tvEventTitle);
         tvEventSub = findViewById(R.id.tvEventSub);
@@ -94,13 +97,16 @@ public class QrScanActivity extends AppCompatActivity {
         tvCameraHint = findViewById(R.id.tvCameraHint);
         progressBar = findViewById(R.id.progressBar);
 
+        // Nút dán mã QR thủ công
         findViewById(R.id.btnManual).setOnClickListener(v -> showManualDialog());
 
+        // Khởi tạo Barcode Scanner
         analysisExecutor = Executors.newSingleThreadExecutor();
         scanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder()
                 .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
                 .build());
 
+        // Tải thông tin sự kiện & người dùng
         loadEventInfo();
         UserSession.load(new UserSession.Callback() {
             @Override
@@ -115,6 +121,7 @@ public class QrScanActivity extends AppCompatActivity {
             }
         });
 
+        // Kiểm tra quyền camera
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startCamera();
         } else {
@@ -122,6 +129,7 @@ public class QrScanActivity extends AppCompatActivity {
         }
     }
 
+    // Tải thông tin sự kiện
     private void loadEventInfo() {
         if (expectedEventId == null) return;
         FirebaseFirestore.getInstance().collection(Constants.COL_EVENTS).document(expectedEventId).get()
@@ -133,8 +141,9 @@ public class QrScanActivity extends AppCompatActivity {
                 });
     }
 
-    // ---------------- Camera ----------------
+    // Khởi tạo CameraX
 
+    // Bắt đầu Camera
     private void startCamera() {
         tvCameraHint.setText("Đưa mã QR vào khung");
         ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
@@ -147,6 +156,7 @@ public class QrScanActivity extends AppCompatActivity {
         }, ContextCompat.getMainExecutor(this));
     }
 
+    // Liên kết camera vào vòng đời ứng dụng
     private void bindUseCases(ProcessCameraProvider provider) {
         Preview preview = new Preview.Builder().build();
         preview.setSurfaceProvider(previewView.getSurfaceProvider());
@@ -160,6 +170,7 @@ public class QrScanActivity extends AppCompatActivity {
         provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
     }
 
+    // Phân tích khung hình camera bằng ML Kit Barcode
     @OptIn(markerClass = ExperimentalGetImage.class)
     private void analyze(ImageProxy proxy) {
         Image media = proxy.getImage();
@@ -181,13 +192,15 @@ public class QrScanActivity extends AppCompatActivity {
                 .addOnCompleteListener(task -> proxy.close());
     }
 
+    // Thông báo từ chối quyền camera
     private void showCameraDenied() {
         tvCameraHint.setText("Chưa cấp quyền camera");
         setStatus("Bạn cần cấp quyền camera để quét QR. Hoặc dùng \"Nhập mã thủ công\".", true);
     }
 
-    // ---------------- Xử lý mã ----------------
+    // Xử lý mã QR
 
+    // Hộp thoại nhập chuỗi QR thủ công
     private void showManualDialog() {
         DialogHelper.showInputDialog(
                 this,
@@ -204,6 +217,7 @@ public class QrScanActivity extends AppCompatActivity {
                 });
     }
 
+    // Xử lý chuỗi mã QR quét được và thực hiện điểm danh
     private void handlePayload(String raw) {
         if (user == null) {
             setStatus("Đang tải hồ sơ, vui lòng thử lại.", true);
@@ -236,7 +250,7 @@ public class QrScanActivity extends AppCompatActivity {
         });
     }
 
-    /** Cập nhật score_summaries để bảng xếp hạng thấy điểm mới ngay. */
+    // Cập nhật điểm chạy ngầm
     private void refreshScoreInBackground(StudentEventService.AttendResult result) {
         if (result.semesterId == null) return;
         Semester s = new Semester();
@@ -247,15 +261,18 @@ public class QrScanActivity extends AppCompatActivity {
         });
     }
 
+    // Khôi phục quét mã sau delay
     private void resumeScanningLater() {
         handler.postDelayed(() -> scanning.set(true), 2500);
     }
 
+    // Cập nhật nhãn trạng thái
     private void setStatus(String message, boolean error) {
         tvStatus.setText(message);
         tvStatus.setTextColor(ContextCompat.getColor(this, error ? R.color.red_err : R.color.text_secondary));
     }
 
+    // Giải phóng tài nguyên khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

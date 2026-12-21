@@ -10,13 +10,16 @@ import com.example.drlapp.ui.student.StudentMainActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+// Class bổ trợ xác thực và phân quyền điều hướng người dùng
 public final class AuthHelper {
     private AuthHelper() {}
 
+    // Interface callback điều hướng
     public interface OnRouteCallback {
         void onError(String message);
     }
 
+    // Tải thông tin hồ sơ và điều hướng theo vai trò (Role)
     public static void fetchUserAndRoute(Activity activity, String uid, OnRouteCallback callback) {
         FirebaseFirestore.getInstance()
                 .collection(Constants.COL_USERS)
@@ -39,6 +42,7 @@ public final class AuthHelper {
                 .addOnFailureListener(e -> callback.onError("Lỗi kết nối dữ liệu: " + e.getMessage()));
     }
 
+    // Chuyển hướng màn hình theo vai trò (Admin / Organizer / Student)
     private static void navigateByRole(Activity activity, String role) {
         Class<?> targetActivity;
         switch (role) {
@@ -59,6 +63,7 @@ public final class AuthHelper {
         activity.finish();
     }
 
+    // Đăng xuất khỏi ứng dụng
     public static void logout(Activity activity) {
         UserSession.clear();
         FirebaseAuth.getInstance().signOut();

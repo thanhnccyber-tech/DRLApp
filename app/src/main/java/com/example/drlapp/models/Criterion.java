@@ -1,15 +1,19 @@
 package com.example.drlapp.models;
 
+// Model biểu diễn tiêu chí đánh giá ĐRL
 public class Criterion {
+    // Khai báo thuộc tính
     private String id;
     private String semesterId;
     private String code;        // VD: TC1, TC2
     private String name;        // Tên tiêu chí
-    private int maxScore;       // Điểm trần tối đa (VD: 20, 25...)
+    private int maxScore;       // Điểm trần tối đa
     private String description; // Mô tả cách tính điểm
 
+    // Khởi tạo mặc định
     public Criterion() {}
 
+    // Khởi tạo đầy đủ tham số
     public Criterion(String id, String semesterId, String code, String name, int maxScore, String description) {
         this.id = id;
         this.semesterId = semesterId;
@@ -19,6 +23,7 @@ public class Criterion {
         this.description = description;
     }
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

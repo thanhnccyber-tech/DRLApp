@@ -16,20 +16,25 @@ import com.example.drlapp.utils.UiHelper;
 
 import java.util.List;
 
+// Adapter hiển thị danh sách khiếu nại của sinh viên
 public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.ViewHolder> {
 
+    // Khai báo danh sách
     private final List<Complaint> items;
 
+    // Khởi tạo Adapter
     public ComplaintAdapter(List<Complaint> items) {
         this.items = items;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_complaint, parent, false));
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         Complaint c = items.get(position);
@@ -39,6 +44,7 @@ public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.View
         h.tvSub.setText(sub);
         h.tvReason.setText(c.getReason());
 
+        // Trạng thái xử lý khiếu nại
         if (Constants.COMPLAINT_STATUS_ACCEPTED.equals(c.getStatus())) {
             h.tvStatus.setText("Chấp nhận");
             UiHelper.pill(h.tvStatus, UiHelper.PILL_GREEN);
@@ -50,6 +56,7 @@ public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.View
             UiHelper.pill(h.tvStatus, UiHelper.PILL_ORANGE);
         }
 
+        // Hiển thị phản hồi của Admin
         if (c.getResponse() != null && !c.getResponse().isEmpty()) {
             h.tvResponse.setText("Phản hồi: " + c.getResponse());
             h.tvResponse.setVisibility(View.VISIBLE);
@@ -58,14 +65,18 @@ public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.View
         }
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return items.size();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final TextView tvTarget, tvSub, tvStatus, tvReason, tvResponse;
 
+        // Ánh xạ View
         ViewHolder(@NonNull View v) {
             super(v);
             tvTarget = v.findViewById(R.id.tvTarget);

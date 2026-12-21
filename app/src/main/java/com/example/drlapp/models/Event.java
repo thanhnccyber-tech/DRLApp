@@ -2,7 +2,9 @@ package com.example.drlapp.models;
 
 import com.example.drlapp.utils.Constants;
 
+// Model biểu diễn thông tin sự kiện
 public class Event {
+    // Khai báo thuộc tính
     private String id;
     private String semesterId;
     private String organizerUid;
@@ -18,14 +20,16 @@ public class Event {
     private int attendedCount;
     private String pointType;     // DRL hoặc CTXH
     private String criterionId;   // Null nếu là CTXH
-    private String criterionName; // Lưu kèm tên tiêu chí để hiển thị nhanh
+    private String criterionName; // Tên tiêu chí để hiển thị nhanh
     private int points;
     private String status = Constants.EVENT_STATUS_OPEN;
-    private String qrSecret;      // Dùng sẵn cho FR11 sinh mã QR động
+    private String qrSecret;      // Sinh mã QR động
     private long createdAt;
 
+    // Khởi tạo mặc định
     public Event() {}
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

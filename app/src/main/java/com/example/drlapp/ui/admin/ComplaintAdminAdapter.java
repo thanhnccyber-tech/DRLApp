@@ -19,10 +19,12 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// Adapter hiển thị danh sách khiếu nại cho Admin
 public class ComplaintAdminAdapter extends RecyclerView.Adapter<ComplaintAdminAdapter.ViewHolder> {
 
     private static final Pattern CRITERION_CODE_PATTERN = Pattern.compile("TC\\d+", Pattern.CASE_INSENSITIVE);
 
+    // Class đại diện mục khiếu nại
     public static class ComplaintItem {
         public final String id;
         public final String studentUid;
@@ -46,19 +48,23 @@ public class ComplaintAdminAdapter extends RecyclerView.Adapter<ComplaintAdminAd
         }
     }
 
+    // Interface thao tác duyệt/từ chối khiếu nại
     public interface OnComplaintActionListener {
         void onAccept(ComplaintItem item);
         void onReject(ComplaintItem item);
     }
 
+    // Khai báo biến
     private final List<ComplaintItem> items;
     private final OnComplaintActionListener listener;
 
+    // Khởi tạo Adapter
     public ComplaintAdminAdapter(List<ComplaintItem> items, OnComplaintActionListener listener) {
         this.items = items;
         this.listener = listener;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -67,12 +73,14 @@ public class ComplaintAdminAdapter extends RecyclerView.Adapter<ComplaintAdminAd
         return new ViewHolder(v);
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         ComplaintItem item = items.get(position);
         h.tvStudentInfo.setText(formatStudentInfo(item));
         h.tvReason.setText(!TextUtils.isEmpty(item.reason) ? item.reason.trim() : "(Không có nội dung)");
 
+        // Nhãn mục khiếu nại
         String badgeText = formatShortBadge(item);
         if (!TextUtils.isEmpty(badgeText)) {
             h.tvTargetBadge.setText(badgeText);
@@ -82,10 +90,12 @@ public class ComplaintAdminAdapter extends RecyclerView.Adapter<ComplaintAdminAd
             h.tvTargetBadge.setVisibility(View.GONE);
         }
 
+        // Sự kiện duyệt và từ chối khiếu nại
         h.btnAccept.setOnClickListener(v -> listener.onAccept(item));
         h.btnReject.setOnClickListener(v -> listener.onReject(item));
     }
 
+    // Định dạng nhãn hiển thị mục khiếu nại ngắn gọn
     private String formatShortBadge(ComplaintItem item) {
         String type = item.targetType != null ? item.targetType.trim().toUpperCase(Locale.ROOT) : "";
         String label = item.targetLabel != null ? item.targetLabel.trim() : "";
@@ -105,6 +115,7 @@ public class ComplaintAdminAdapter extends RecyclerView.Adapter<ComplaintAdminAd
         return label;
     }
 
+    // Định dạng chuỗi thông tin sinh viên
     private String formatStudentInfo(ComplaintItem item) {
         boolean hasName = !TextUtils.isEmpty(item.fullName);
         boolean hasMssv = !TextUtils.isEmpty(item.studentId);
@@ -116,15 +127,19 @@ public class ComplaintAdminAdapter extends RecyclerView.Adapter<ComplaintAdminAd
         return "UID: " + (!TextUtils.isEmpty(item.studentUid) ? item.studentUid : "--");
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return items.size();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final TextView tvStudentInfo, tvTargetBadge, tvReason;
         final MaterialButton btnReject, btnAccept;
 
+        // Ánh xạ View
         ViewHolder(@NonNull View v) {
             super(v);
             tvStudentInfo = v.findViewById(R.id.tvStudentInfo);

@@ -17,22 +17,27 @@ import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
 
+// Adapter hiển thị danh sách minh chứng ngoài trường cho Admin
 public class EvidenceAdminAdapter extends RecyclerView.Adapter<EvidenceAdminAdapter.ViewHolder> {
 
+    // Interface thao tác xem/duyệt/từ chối minh chứng
     public interface OnEvidenceActionListener {
         void onViewImage(Evidence evidence);
         void onApprove(Evidence evidence);
         void onReject(Evidence evidence);
     }
 
+    // Khai báo biến
     private final List<Evidence> items;
     private final OnEvidenceActionListener listener;
 
+    // Khởi tạo Adapter
     public EvidenceAdminAdapter(List<Evidence> items, OnEvidenceActionListener listener) {
         this.items = items;
         this.listener = listener;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -40,6 +45,7 @@ public class EvidenceAdminAdapter extends RecyclerView.Adapter<EvidenceAdminAdap
         return new ViewHolder(v);
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         Evidence e = items.get(position);
@@ -58,11 +64,13 @@ public class EvidenceAdminAdapter extends RecyclerView.Adapter<EvidenceAdminAdap
         boolean hasImage = !TextUtils.isEmpty(e.getImageUrl());
         h.btnViewImage.setVisibility(hasImage ? View.VISIBLE : View.GONE);
 
+        // Sự kiện các nút bấm
         h.btnViewImage.setOnClickListener(v -> listener.onViewImage(e));
         h.btnApprove.setOnClickListener(v -> listener.onApprove(e));
         h.btnReject.setOnClickListener(v -> listener.onReject(e));
     }
 
+    // Định dạng nhãn điểm số
     private void bindPointBadge(TextView tv, Evidence e) {
         String type = e.getPointType();
         boolean isDrl = Constants.POINT_TYPE_DRL.equals(type);
@@ -87,6 +95,7 @@ public class EvidenceAdminAdapter extends RecyclerView.Adapter<EvidenceAdminAdap
         }
     }
 
+    // Định dạng thông tin sinh viên
     private String formatStudentInfo(Evidence e) {
         boolean hasName = !TextUtils.isEmpty(e.getFullName());
         boolean hasMssv = !TextUtils.isEmpty(e.getStudentId());
@@ -98,19 +107,24 @@ public class EvidenceAdminAdapter extends RecyclerView.Adapter<EvidenceAdminAdap
         return "UID: " + safe(e.getStudentUid());
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return items.size();
     }
 
+    // Chuỗi an toàn
     private String safe(String s) {
         return (s == null || s.trim().isEmpty()) ? "--" : s.trim();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final TextView tvTitle, tvPoints, tvStudent, tvDescription;
         final MaterialButton btnViewImage, btnReject, btnApprove;
 
+        // Ánh xạ View
         ViewHolder(@NonNull View v) {
             super(v);
             tvTitle = v.findViewById(R.id.tvTitle);

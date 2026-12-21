@@ -16,15 +16,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Tính điểm của sinh viên từ dữ liệu thực trên Firestore:
- *  - registrations có status = ATTENDED (quét QR / điểm danh thủ công)
- *  - evidences có status = APPROVED (điểm do người duyệt chấm trong trường "points")
- * Điểm mỗi tiêu chí ĐRL bị chặn trần theo Criterion.maxScore.
- */
+// Class bổ trợ tính toán và đồng bộ điểm ĐRL & CTXH của sinh viên
 public final class ScoreHelper {
     private ScoreHelper() {}
 
+    // Model dữ liệu điểm số từ 1 nguồn
     public static class Item {
         public String title;
         public String source;       // "Sự kiện" hoặc "Minh chứng"
@@ -35,24 +31,26 @@ public final class ScoreHelper {
         public int points;
     }
 
+    // Kết quả tổng hợp điểm số
     public static class Result {
         public Semester semester;
         public final List<Criterion> criteria = new ArrayList<>();
         public final Map<String, Integer> rawByCriterion = new HashMap<>();
         public final Map<String, Integer> scoreByCriterion = new HashMap<>();
         public final List<Item> drlItems = new ArrayList<>();
-        public final List<Item> ctxhItems = new ArrayList<>(); // CTXH tích lũy mọi học kỳ
+        public final List<Item> ctxhItems = new ArrayList<>();
         public int drlTotal;
         public int ctxhTotal;
-        /** Task ghi score_summaries (null nếu không đồng bộ); màn Xếp hạng chờ task này để thấy điểm mới nhất. */
         public com.google.android.gms.tasks.Task<Void> syncTask;
     }
 
+    // Callback kết quả tải bảng điểm
     public interface Callback {
         void onResult(Result result);
         void onError(String message);
     }
 
+    // Tải dữ liệu và tính toán điểm ĐRL/CTXH của sinh viên
     public static void load(String studentUid, Semester semester, Callback callback) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         com.google.android.gms.tasks.Task<QuerySnapshot> criteriaTask = semester != null
@@ -120,6 +118,7 @@ public final class ScoreHelper {
                 .addOnFailureListener(e -> callback.onError("Lỗi tải bảng điểm: " + e.getMessage()));
     }
 
+    // Phân loại điểm ĐRL/CTXH
     private static void addItem(Result r, Item item, String itemSemesterId, String semesterId) {
         if (Constants.POINT_TYPE_CTXH.equals(item.pointType)) {
             r.ctxhItems.add(item);
@@ -129,6 +128,7 @@ public final class ScoreHelper {
         }
     }
 
+    // Tính tổng điểm và chặn trần tiêu chí ĐRL
     private static void computeTotals(Result r) {
         for (Item item : r.drlItems) {
             if (item.criterionId == null) continue;
@@ -149,6 +149,7 @@ public final class ScoreHelper {
         r.ctxhTotal = ctxh;
     }
 
+    // Xếp loại dựa trên tổng điểm ĐRL
     public static String grade(int total) {
         if (total >= 90) return "Xuất sắc";
         if (total >= 80) return "Tốt";
@@ -158,7 +159,7 @@ public final class ScoreHelper {
         return "Kém";
     }
 
-    /** Ghi tổng điểm vào score_summaries/{semesterId}_{uid} để phục vụ bảng xếp hạng. */
+    // Ghi tổng điểm vào Firestore để phục vụ bảng xếp hạng
     public static com.google.android.gms.tasks.Task<Void> syncSummary(User user, String semesterId, int drlTotal, int ctxhTotal) {
         if (user == null || user.getUid() == null || semesterId == null) return null;
         Map<String, Object> data = new HashMap<>();
@@ -176,7 +177,7 @@ public final class ScoreHelper {
                 .set(data, SetOptions.merge());
     }
 
-    /** Tính điểm rồi đồng bộ summary; Thành viên 3 có thể gọi hàm này sau khi duyệt minh chứng/khiếu nại. */
+    // Tính điểm và đồng bộ ngay lên Firestore
     public static void loadAndSync(User user, Semester semester, Callback callback) {
         load(user.getUid(), semester, new Callback() {
             @Override
@@ -194,6 +195,7 @@ public final class ScoreHelper {
         });
     }
 
+    // Chuỗi an toàn
     private static String safe(String s) {
         return s != null ? s : "";
     }

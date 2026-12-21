@@ -32,17 +32,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+// Màn hình quản lý Học kỳ và Khung tiêu chí ĐRL
 public class SemesterCriteriaActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện
     private Spinner spinnerSemesters;
     private TextView tvTotalScore;
     private CriterionAdapter adapter;
 
+    // Khai báo danh sách và Adapter Spinner
     private final List<Semester> semesterList = new ArrayList<>();
     private final List<Criterion> criterionList = new ArrayList<>();
     private ArrayAdapter<Semester> spinnerAdapter;
     private Semester selectedSemester;
 
+    // Khai báo kết nối Firestore
     private FirebaseFirestore db;
 
     @Override
@@ -50,14 +54,18 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_semester_criteria);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         spinnerSemesters = findViewById(R.id.spinnerSemesters);
         tvTotalScore = findViewById(R.id.tvTotalScore);
 
+        // Cấu hình Spinner Học kỳ
         spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, semesterList);
         spinnerSemesters.setAdapter(spinnerAdapter);
         spinnerSemesters.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -71,6 +79,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
+        // Cấu hình RecyclerView Tiêu chí
         RecyclerView rvCriteria = findViewById(R.id.rvCriteria);
         rvCriteria.setLayoutManager(new LinearLayoutManager(this));
         adapter = new CriterionAdapter(criterionList, new CriterionAdapter.OnCriterionActionListener() {
@@ -91,14 +100,17 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
         });
         rvCriteria.setAdapter(adapter);
 
+        // Sự kiện các nút bấm
         findViewById(R.id.btnCreateSemester).setOnClickListener(v -> showCreateSemesterDialog());
         findViewById(R.id.btnSetActiveSemester).setOnClickListener(v -> setActiveSemester());
         findViewById(R.id.btnAddCriterion).setOnClickListener(v -> showCriterionDialog(null));
         findViewById(R.id.btnSeedDefaultCriteria).setOnClickListener(v -> seedDefaultCriteria());
 
+        // Tải danh sách học kỳ
         loadSemesters();
     }
 
+    // Tải danh sách học kỳ từ Firestore
     private void loadSemesters() {
         db.collection(Constants.COL_SEMESTERS).get().addOnSuccessListener(query -> {
             semesterList.clear();
@@ -125,6 +137,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
         });
     }
 
+    // Hiển thị hộp thoại tạo học kỳ mới
     private void showCreateSemesterDialog() {
         DialogHelper.showInputDialog(
                 this,
@@ -146,6 +159,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
         );
     }
 
+    // Đặt học kỳ đang chọn làm học kỳ hiện tại
     private void setActiveSemester() {
         if (selectedSemester == null) {
             Toast.makeText(this, "Vui lòng tạo học kỳ trước", Toast.LENGTH_SHORT).show();
@@ -162,6 +176,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
         });
     }
 
+    // Tải danh sách tiêu chí rèn luyện của học kỳ
     private void loadCriteria(String semesterId) {
         db.collection(Constants.COL_CRITERIA)
                 .whereEqualTo("semesterId", semesterId)
@@ -183,6 +198,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
                 });
     }
 
+    // Hiển thị hộp thoại thêm/sửa tiêu chí
     private void showCriterionDialog(Criterion existing) {
         if (selectedSemester == null) {
             Toast.makeText(this, "Vui lòng tạo học kỳ trước", Toast.LENGTH_SHORT).show();
@@ -229,6 +245,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Xóa tiêu chí
     private void deleteCriterion(Criterion criterion) {
         db.collection(Constants.COL_CRITERIA).document(criterion.getId())
                 .delete()
@@ -238,6 +255,7 @@ public class SemesterCriteriaActivity extends AppCompatActivity {
                 });
     }
 
+    // Nạp bộ 5 tiêu chí chuẩn 100 điểm
     private void seedDefaultCriteria() {
         if (selectedSemester == null) {
             Toast.makeText(this, "Vui lòng tạo học kỳ trước", Toast.LENGTH_SHORT).show();

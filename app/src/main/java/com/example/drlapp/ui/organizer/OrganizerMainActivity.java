@@ -31,17 +31,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Màn hình chính của Ban tổ chức sự kiện
 public class OrganizerMainActivity extends AppCompatActivity {
 
+    // Khai báo danh sách và Adapter
     private final List<Event> allEvents = new ArrayList<>();
     private final List<Event> filteredEvents = new ArrayList<>();
     private EventAdapter adapter;
 
+    // Khai báo các View giao diện
     private TextView tvOrganizerName, tvOrganizerSub, btnHomeProfile;
     private TextView tvStatTotal, tvStatOpen, tvEmptyState;
     private TextInputEditText edtSearch;
     private ChipGroup chipGroupFilter;
 
+    // Khai báo kết nối Firestore và Listener
     private FirebaseFirestore db;
     private ListenerRegistration eventListener;
 
@@ -49,10 +53,14 @@ public class OrganizerMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_organizer_main);
+
+        // Đồng bộ token FCM cho thông báo
         NotificationHelper.syncFcmToken();
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Ánh xạ View giao diện
         tvOrganizerName = findViewById(R.id.tvOrganizerName);
         tvOrganizerSub = findViewById(R.id.tvOrganizerSub);
         btnHomeProfile = findViewById(R.id.btnHomeProfile);
@@ -62,6 +70,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         edtSearch = findViewById(R.id.edtSearch);
         chipGroupFilter = findViewById(R.id.chipGroupFilter);
 
+        // Thiết lập sự kiện nút bấm điều hướng
         findViewById(R.id.btnHomeNotifications).setOnClickListener(v ->
                 startActivity(new Intent(this, NotificationsActivity.class)));
         btnHomeProfile.setOnClickListener(v ->
@@ -69,6 +78,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         findViewById(R.id.fabCreateEvent).setOnClickListener(v ->
                 startActivity(new Intent(this, CreateEditEventActivity.class)));
 
+        // Cấu hình RecyclerView danh sách sự kiện
         RecyclerView rvEvents = findViewById(R.id.rvEvents);
         rvEvents.setLayoutManager(new LinearLayoutManager(this));
         adapter = new EventAdapter(filteredEvents, event -> {
@@ -78,6 +88,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         });
         rvEvents.setAdapter(adapter);
 
+        // Cấu hình tìm kiếm theo từ khóa
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -91,8 +102,10 @@ public class OrganizerMainActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
+        // Cấu hình lọc theo Chip trạng thái
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> applyFilters());
 
+        // Lấy thông tin Ban tổ chức và tải danh sách sự kiện
         loadOrganizerInfo();
         listenMyEvents();
     }
@@ -106,6 +119,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         }
     }
 
+    // Tải thông tin cá nhân của Ban tổ chức
     private void loadOrganizerInfo() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
@@ -127,6 +141,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
                 });
     }
 
+    // Lắng nghe dữ liệu sự kiện từ Firestore theo thời gian thực
     private void listenMyEvents() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
@@ -154,6 +169,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
                 });
     }
 
+    // Cập nhật thống kê số lượng sự kiện
     private void updateStats() {
         long now = System.currentTimeMillis();
         int openCount = 0;
@@ -166,6 +182,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         tvStatOpen.setText(String.valueOf(openCount));
     }
 
+    // Lọc danh sách sự kiện theo từ khóa và trạng thái chọn
     private void applyFilters() {
         String query = edtSearch.getText() != null
                 ? edtSearch.getText().toString().trim().toLowerCase(Locale.ROOT)
@@ -197,6 +214,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         }
     }
 
+    // Kiểm tra sự kiện có khớp với chip trạng thái đang chọn
     private boolean matchesStatus(Event event, int checkedId, long now) {
         boolean isCancelled = Constants.EVENT_STATUS_CANCELLED.equals(event.getStatus());
         if (checkedId == R.id.chipOpen) {
@@ -214,6 +232,7 @@ public class OrganizerMainActivity extends AppCompatActivity {
         return true;
     }
 
+    // Hủy listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

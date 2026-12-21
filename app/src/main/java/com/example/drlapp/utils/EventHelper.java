@@ -2,11 +2,13 @@ package com.example.drlapp.utils;
 
 import com.example.drlapp.models.Event;
 
+// Class bổ trợ kiểm tra logic và thời gian của sự kiện
 public final class EventHelper {
     public static final long QR_OPEN_BEFORE_START_MS = 30 * 60 * 1000L;
 
     private EventHelper() {}
 
+    // Kiểm tra tính hợp lệ của các mốc thời gian đăng ký và diễn ra sự kiện
     public static String validateEventTimes(long regStart, long regEnd, long eventStart, long eventEnd) {
         if (regStart <= 0 || regEnd <= 0) {
             return "Vui lòng chọn thời gian bắt đầu và kết thúc đăng ký";
@@ -23,6 +25,7 @@ public final class EventHelper {
         return null;
     }
 
+    // Kiểm tra sự kiện có đang trong thời gian mở đăng ký không
     public static boolean isRegistrationOpen(Event event, long now) {
         if (event == null || !Constants.EVENT_STATUS_OPEN.equals(event.getStatus())) {
             return false;
@@ -32,6 +35,7 @@ public final class EventHelper {
         return regStart > 0 && regEnd > 0 && now >= regStart && now <= regEnd;
     }
 
+    // Lấy nhãn hiển thị trạng thái đăng ký của sự kiện
     public static String getRegistrationStatusLabel(Event event, long now) {
         if (event == null) return "--";
         if (Constants.EVENT_STATUS_CANCELLED.equals(event.getStatus())) return "Đã hủy";
@@ -45,10 +49,12 @@ public final class EventHelper {
         return "Đang mở đăng ký";
     }
 
+    // Lấy thời điểm bắt đầu mở QR điểm danh
     public static long getQrOpenTime(Event event) {
         return event != null ? event.getStartTime() - QR_OPEN_BEFORE_START_MS : 0L;
     }
 
+    // Kiểm tra tính năng QR điểm danh có đang mở không
     public static boolean isQrAttendanceOpen(Event event, long now) {
         if (event == null || !Constants.EVENT_STATUS_OPEN.equals(event.getStatus())) {
             return false;
@@ -58,6 +64,7 @@ public final class EventHelper {
         return start > 0 && end > 0 && now >= (start - QR_OPEN_BEFORE_START_MS) && now <= end;
     }
 
+    // Lấy lý do nếu tính năng QR chưa hoặc không khả dụng
     public static String getQrUnavailableReason(Event event, long now) {
         if (event == null) return "Không tìm thấy thông tin sự kiện";
         if (!Constants.EVENT_STATUS_OPEN.equals(event.getStatus())) {

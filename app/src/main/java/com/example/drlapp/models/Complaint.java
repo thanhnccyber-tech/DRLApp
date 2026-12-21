@@ -2,8 +2,9 @@ package com.example.drlapp.models;
 
 import com.example.drlapp.utils.Constants;
 
-/** Khiếu nại điểm của sinh viên khi học kỳ ở trạng thái công bố dự kiến (FR08). */
+// Model biểu diễn khiếu nại điểm số của sinh viên
 public class Complaint {
+    // Khai báo thuộc tính
     private String id;
     private String studentUid;
     private String studentId;
@@ -16,14 +17,16 @@ public class Complaint {
     private String criterionId;   // Null nếu là CTXH
     private String targetLabel;   // VD: "ĐRL · TC2 - Chấp hành nội quy"
     private String reason;
-    private String imageUrl;      // Ảnh minh chứng đính kèm (có thể rỗng)
+    private String imageUrl;      // Ảnh minh chứng đính kèm
     private String status = Constants.COMPLAINT_STATUS_PENDING;
     private String response;      // Phản hồi của người xử lý
     private long createdAt;
     private long resolvedAt;
 
+    // Khởi tạo mặc định
     public Complaint() {}
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

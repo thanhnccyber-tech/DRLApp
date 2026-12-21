@@ -20,20 +20,25 @@ import com.example.drlapp.utils.UiHelper;
 import java.util.Calendar;
 import java.util.List;
 
+// Adapter hiển thị danh sách sự kiện cho Ban tổ chức
 public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> {
 
+    // Interface xử lý sự kiện click item
     public interface OnEventClickListener {
         void onEventClick(Event event);
     }
 
+    // Khai báo biến
     private final List<Event> events;
     private final OnEventClickListener listener;
 
+    // Khởi tạo Adapter
     public EventAdapter(List<Event> events, OnEventClickListener listener) {
         this.events = events;
         this.listener = listener;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -41,11 +46,13 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         return new ViewHolder(view);
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Event e = events.get(position);
         boolean isDrl = Constants.POINT_TYPE_DRL.equals(e.getPointType());
 
+        // Hộp ngày tháng
         if (e.getStartTime() > 0) {
             Calendar cal = Calendar.getInstance();
             cal.setTimeInMillis(e.getStartTime());
@@ -56,6 +63,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
             holder.tvMonth.setText("");
         }
 
+        // Màu hộp ngày tháng theo loại điểm
         holder.layoutDateBox.setBackgroundResource(
                 isDrl ? R.drawable.bg_date_box_green : R.drawable.bg_date_box_orange);
         int dateColor = ContextCompat.getColor(
@@ -63,6 +71,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         holder.tvDay.setTextColor(dateColor);
         holder.tvMonth.setTextColor(dateColor);
 
+        // Thông tin sự kiện
         holder.tvTitle.setText(e.getTitle());
         holder.tvTime.setText(
                 "Đăng ký: " + DateTimeUtils.formatTimeRange(e.getRegistrationStartTime(), e.getRegistrationEndTime())
@@ -71,6 +80,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         holder.tvLocation.setText("Địa điểm: " + e.getLocation());
         holder.tvSlots.setText(e.getRegisteredCount() + "/" + e.getMaxParticipants() + " SV");
 
+        // Huy hiệu điểm số
         String badge = "+" + e.getPoints() + " " + e.getPointType();
         if (isDrl && e.getCriterionName() != null) {
             badge += " (" + e.getCriterionName() + ")";
@@ -78,6 +88,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
         holder.tvPointBadge.setText(badge);
         UiHelper.pill(holder.tvPointBadge, isDrl ? UiHelper.PILL_GREEN : UiHelper.PILL_ORANGE);
 
+        // Trạng thái đăng ký
         long now = System.currentTimeMillis();
         holder.tvStatus.setText(EventHelper.getRegistrationStatusLabel(e, now));
         if (Constants.EVENT_STATUS_CANCELLED.equals(e.getStatus())) {
@@ -88,18 +99,23 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.ViewHolder> 
             holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.text_secondary));
         }
 
+        // Sự kiện click item
         holder.itemView.setOnClickListener(v -> listener.onEventClick(e));
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return events.size();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final LinearLayout layoutDateBox;
         final TextView tvDay, tvMonth, tvPointBadge, tvStatus, tvTitle, tvTime, tvLocation, tvSlots;
 
+        // Ánh xạ View từ layout
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             layoutDateBox = itemView.findViewById(R.id.layoutDateBox);

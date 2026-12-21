@@ -7,15 +7,17 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.ArrayList;
 import java.util.List;
 
+// Class bổ trợ tải và chọn học kỳ
 public final class SemesterHelper {
     private SemesterHelper() {}
 
+    // Callback danh sách học kỳ
     public interface Callback {
         void onLoaded(List<Semester> semesters);
         void onError(String message);
     }
 
-    /** Học kỳ đang mở đứng đầu, sau đó sắp theo năm học / tên giảm dần. */
+    // Tải tất cả học kỳ từ Firestore và sắp xếp
     public static void loadAll(Callback callback) {
         FirebaseFirestore.getInstance().collection(Constants.COL_SEMESTERS).get()
                 .addOnSuccessListener(query -> {
@@ -38,7 +40,7 @@ public final class SemesterHelper {
                 .addOnFailureListener(e -> callback.onError("Lỗi tải học kỳ: " + e.getMessage()));
     }
 
-    /** Học kỳ mặc định: học kỳ active, nếu không có thì học kỳ đầu danh sách. */
+    // Chọn học kỳ mặc định (Ưu tiên học kỳ Active)
     public static Semester pickDefault(List<Semester> semesters) {
         for (Semester s : semesters) {
             if (s.isActive()) return s;
@@ -46,6 +48,7 @@ public final class SemesterHelper {
         return semesters.isEmpty() ? null : semesters.get(0);
     }
 
+    // Nhãn hiển thị trạng thái học kỳ
     public static String statusLabel(Semester s) {
         if (s == null) return "--";
         switch (s.getStatus()) {
@@ -58,6 +61,7 @@ public final class SemesterHelper {
         }
     }
 
+    // Chuỗi an toàn
     private static String safe(String s) {
         return s != null ? s : "";
     }

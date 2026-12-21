@@ -11,7 +11,9 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import java.util.List;
 import java.util.function.IntConsumer;
 
+// Class bổ trợ định dạng giao diện UI
 public final class UiHelper {
+    // Khai báo kiểu nhãn trạng thái (Pill kind)
     public static final int PILL_BLUE = 0;
     public static final int PILL_GREY = 1;
     public static final int PILL_GREEN = 2;
@@ -20,7 +22,7 @@ public final class UiHelper {
 
     private UiHelper() {}
 
-    /** Tô màu một TextView thành nhãn trạng thái dạng viên thuốc. */
+    // Tô màu TextView thành nhãn trạng thái dạng viên thuốc
     public static void pill(TextView tv, int kind) {
         int bg, fg;
         switch (kind) {
@@ -50,7 +52,7 @@ public final class UiHelper {
         tv.setTextColor(ContextCompat.getColor(tv.getContext(), fg));
     }
 
-    /** Gán danh sách cho ô chọn dạng dropdown (không cho gõ). selected < 0 nghĩa là chưa chọn. */
+    // Gán dữ liệu cho ô chọn Dropdown
     public static void bindDropdown(MaterialAutoCompleteTextView view, List<String> labels,
                                     int selected, IntConsumer onSelect) {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(view.getContext(),
@@ -64,6 +66,7 @@ public final class UiHelper {
         view.setOnItemClickListener((parent, v, position, id) -> onSelect.accept(position));
     }
 
+    // Định dạng chuỗi điểm số (+X hoặc -X)
     public static String formatPoints(int points) {
         return (points >= 0 ? "+" : "") + points;
     }

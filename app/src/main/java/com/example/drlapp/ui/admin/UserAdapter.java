@@ -16,23 +16,28 @@ import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
 
+// Adapter hiển thị danh sách người dùng cho Admin
 public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
 
+    // Interface thao tác phân quyền & khóa/mở khóa tài khoản
     public interface OnUserActionListener {
         void onChangeRole(User user);
         void onToggleLock(User user);
     }
 
+    // Khai báo biến
     private final List<User> users;
     private final String currentAdminUid;
     private final OnUserActionListener listener;
 
+    // Khởi tạo Adapter
     public UserAdapter(List<User> users, String currentAdminUid, OnUserActionListener listener) {
         this.users = users;
         this.currentAdminUid = currentAdminUid;
         this.listener = listener;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -40,6 +45,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
         return new ViewHolder(v);
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         User u = users.get(position);
@@ -49,6 +55,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
                 + " · Lớp: " + safe(u.getClassName())
                 + " · Khoa: " + safe(u.getFaculty()));
 
+        // Vai trò người dùng
         String role = u.getRole();
         if (Constants.ROLE_ADMIN.equals(role)) {
             h.tvRole.setText("Quản trị viên");
@@ -61,6 +68,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
             UiHelper.pill(h.tvRole, UiHelper.PILL_GREY);
         }
 
+        // Trạng thái khóa tài khoản
         if (u.isActive()) {
             h.tvStatus.setText("Hoạt động");
             UiHelper.pill(h.tvStatus, UiHelper.PILL_GREEN);
@@ -73,28 +81,35 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
             h.btnToggleLock.setTextColor(h.itemView.getContext().getColor(R.color.green_ok));
         }
 
+        // Không cho phép chỉnh sửa chính tài khoản của mình hoặc tài khoản Admin khác
         boolean isSelfOrAdmin = Constants.ROLE_ADMIN.equals(role)
                 || (currentAdminUid != null && currentAdminUid.equals(u.getUid()));
         h.btnChangeRole.setVisibility(isSelfOrAdmin ? View.GONE : View.VISIBLE);
         h.btnToggleLock.setVisibility(isSelfOrAdmin ? View.GONE : View.VISIBLE);
 
+        // Sự kiện các nút thao tác
         h.btnChangeRole.setOnClickListener(v -> listener.onChangeRole(u));
         h.btnToggleLock.setOnClickListener(v -> listener.onToggleLock(u));
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return users.size();
     }
 
+    // Chuỗi an toàn
     private String safe(String s) {
         return (s == null || s.trim().isEmpty()) ? "--" : s.trim();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final TextView tvFullName, tvEmail, tvMeta, tvRole, tvStatus;
         final MaterialButton btnChangeRole, btnToggleLock;
 
+        // Ánh xạ View
         ViewHolder(@NonNull View v) {
             super(v);
             tvFullName = v.findViewById(R.id.tvFullName);

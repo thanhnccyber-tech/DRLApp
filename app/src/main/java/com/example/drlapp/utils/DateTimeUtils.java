@@ -9,26 +9,32 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
+// Class bổ trợ định dạng và chọn ngày giờ
 public final class DateTimeUtils {
+    // Định dạng ngày giờ tiêu chuẩn
     private static final SimpleDateFormat FORMAT_DATE_TIME =
             new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
 
     private DateTimeUtils() {}
 
+    // Interface callback khi chọn xong ngày giờ
     public interface OnDateTimeSelectedListener {
         void onSelected(long timestampMillis);
     }
 
+    // Định dạng timestamp sang chuỗi ngày giờ
     public static String formatDateTime(long millis) {
         if (millis <= 0) return "--";
         return FORMAT_DATE_TIME.format(new Date(millis));
     }
 
+    // Định dạng khoảng thời gian (từ ngày... đến ngày...)
     public static String formatTimeRange(long startMillis, long endMillis) {
         if (startMillis <= 0 || endMillis <= 0) return "--";
         return formatDateTime(startMillis) + " - " + formatDateTime(endMillis);
     }
 
+    // Hiển thị hộp thoại chọn Ngày & Giờ
     public static void pickDateTime(Context context, long initialMillis, OnDateTimeSelectedListener listener) {
         Calendar cal = Calendar.getInstance();
         if (initialMillis > 0) cal.setTimeInMillis(initialMillis);

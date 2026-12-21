@@ -31,22 +31,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+// Màn hình tạo mới và chỉnh sửa thông tin sự kiện
 public class CreateEditEventActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_EVENT_ID = "extra_event_id";
 
+    // Khai báo các View giao diện
     private Spinner spinnerSemester, spinnerCriterion;
     private TextInputEditText edtTitle, edtDescription, edtLocation, edtMaxParticipants, edtPoints;
     private MaterialButton btnRegStartTime, btnRegEndTime, btnStartTime, btnEndTime, btnSaveEvent;
     private RadioGroup rgPointType;
     private LinearLayout layoutCriterion;
 
+    // Khai báo danh sách và Spinner Adapter
     private final List<Semester> semesterList = new ArrayList<>();
     private final List<Criterion> criterionList = new ArrayList<>();
     private final List<String> criterionLabels = new ArrayList<>();
     private ArrayAdapter<Semester> semesterAdapter;
     private ArrayAdapter<String> criterionAdapter;
 
+    // Khai báo kết nối Firestore và biến sự kiện
     private FirebaseFirestore db;
     private String editEventId;
     private Event existingEvent;
@@ -60,13 +65,16 @@ public class CreateEditEventActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_edit_event);
 
+        // Khởi tạo Firebase và lấy Event ID (nếu sửa sự kiện)
         db = FirebaseFirestore.getInstance();
         editEventId = getIntent().getStringExtra(EXTRA_EVENT_ID);
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle(editEventId == null ? "Tạo sự kiện mới" : "Cập nhật sự kiện");
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         spinnerSemester = findViewById(R.id.spinnerSemester);
         spinnerCriterion = findViewById(R.id.spinnerCriterion);
         edtTitle = findViewById(R.id.edtTitle);
@@ -82,12 +90,14 @@ public class CreateEditEventActivity extends AppCompatActivity {
         rgPointType = findViewById(R.id.rgPointType);
         layoutCriterion = findViewById(R.id.layoutCriterion);
 
+        // Cấu hình Adapter cho Spinner Học kỳ và Tiêu chí
         semesterAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, semesterList);
         spinnerSemester.setAdapter(semesterAdapter);
 
         criterionAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, criterionLabels);
         spinnerCriterion.setAdapter(criterionAdapter);
 
+        // Lắng nghe sự kiện chọn học kỳ để tải danh sách tiêu chí tương ứng
         spinnerSemester.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -98,9 +108,11 @@ public class CreateEditEventActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
+        // Toggle ẩn/hiện chọn tiêu chí ĐRL khi chọn RadioButton ĐRL/CTXH
         rgPointType.setOnCheckedChangeListener((group, checkedId) ->
                 layoutCriterion.setVisibility(checkedId == R.id.rbDrl ? View.VISIBLE : View.GONE));
 
+        // Sự kiện chọn các mốc thời gian đăng ký và diễn ra
         btnRegStartTime.setOnClickListener(v -> DateTimeUtils.pickDateTime(this, regStartTimeMillis, millis -> {
             regStartTimeMillis = millis;
             btnRegStartTime.setText("Mở ĐK: " + DateTimeUtils.formatDateTime(millis));
@@ -121,11 +133,14 @@ public class CreateEditEventActivity extends AppCompatActivity {
             btnEndTime.setText("Kết thúc: " + DateTimeUtils.formatDateTime(millis));
         }));
 
+        // Sự kiện lưu sự kiện
         btnSaveEvent.setOnClickListener(v -> saveEvent());
 
+        // Tải danh sách học kỳ
         loadSemesters();
     }
 
+    // Tải danh sách học kỳ từ Firestore
     private void loadSemesters() {
         db.collection(Constants.COL_SEMESTERS).get().addOnSuccessListener(query -> {
             semesterList.clear();
@@ -146,6 +161,7 @@ public class CreateEditEventActivity extends AppCompatActivity {
         });
     }
 
+    // Tải danh sách tiêu chí ĐRL theo học kỳ chọn
     private void loadCriteria(String semesterId) {
         db.collection(Constants.COL_CRITERIA)
                 .whereEqualTo("semesterId", semesterId)
@@ -177,6 +193,7 @@ public class CreateEditEventActivity extends AppCompatActivity {
                 });
     }
 
+    // Tải thông tin sự kiện cũ nếu đang ở chế độ chỉnh sửa
     private void loadExistingEvent() {
         db.collection(Constants.COL_EVENTS).document(editEventId).get().addOnSuccessListener(doc -> {
             existingEvent = doc.toObject(Event.class);
@@ -219,6 +236,7 @@ public class CreateEditEventActivity extends AppCompatActivity {
         });
     }
 
+    // Kiểm tra dữ liệu và lưu sự kiện lên Firestore
     private void saveEvent() {
         if (semesterList.isEmpty()) {
             Toast.makeText(this, "Hệ thống chưa có học kỳ nào", Toast.LENGTH_SHORT).show();
@@ -303,6 +321,7 @@ public class CreateEditEventActivity extends AppCompatActivity {
                 });
     }
 
+    // Hàm phụ trợ lấy chuỗi text từ TextInputEditText
     private String getText(TextInputEditText edt) {
         return edt.getText() != null ? edt.getText().toString().trim() : "";
     }

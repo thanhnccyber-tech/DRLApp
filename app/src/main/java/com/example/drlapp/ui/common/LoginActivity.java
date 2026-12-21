@@ -5,13 +5,10 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Patterns;
 import android.view.View;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.drlapp.R;
@@ -22,8 +19,10 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+// Màn hình đăng nhập tài khoản hệ thống
 public class LoginActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện và Firebase Auth
     private TextInputEditText edtEmail, edtPassword;
     private MaterialButton btnLogin;
     private TextView tvForgotPassword;
@@ -35,13 +34,17 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        // Khởi tạo Firebase Auth
         mAuth = FirebaseAuth.getInstance();
+
+        // Ánh xạ View giao diện
         edtEmail = findViewById(R.id.edtEmail);
         edtPassword = findViewById(R.id.edtPassword);
         btnLogin = findViewById(R.id.btnLogin);
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
         progressBar = findViewById(R.id.progressBar);
 
+        // Sự kiện nút bấm
         btnLogin.setOnClickListener(v -> handleLogin());
         tvForgotPassword.setOnClickListener(v -> showForgotPasswordDialog());
     }
@@ -49,6 +52,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        // Kiểm tra nếu đã đăng nhập thì điều hướng trực tiếp
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
             setLoading(true);
@@ -56,6 +60,7 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
+    // Xử lý đăng nhập bằng email và mật khẩu
     private void handleLogin() {
         String email = edtEmail.getText() != null ? edtEmail.getText().toString().trim() : "";
         String password = edtPassword.getText() != null ? edtPassword.getText().toString().trim() : "";
@@ -79,6 +84,7 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> onAuthError("Sai email hoặc mật khẩu."));
     }
 
+    // Hiển thị hộp thoại quên mật khẩu
     private void showForgotPasswordDialog() {
         String currentEmail = edtEmail.getText() != null ? edtEmail.getText().toString().trim() : "";
 
@@ -93,6 +99,7 @@ public class LoginActivity extends AppCompatActivity {
         );
     }
 
+    // Gửi email khôi phục mật khẩu
     private void sendResetEmail(String email) {
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             Toast.makeText(this, "Vui lòng nhập email hợp lệ", Toast.LENGTH_SHORT).show();
@@ -107,11 +114,13 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> onAuthError("Không thể gửi email: " + e.getMessage()));
     }
 
+    // Xử lý lỗi đăng nhập/xác thực
     private void onAuthError(String message) {
         setLoading(false);
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
+    // Trạng thái tải dữ liệu
     private void setLoading(boolean isLoading) {
         progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         btnLogin.setEnabled(!isLoading);

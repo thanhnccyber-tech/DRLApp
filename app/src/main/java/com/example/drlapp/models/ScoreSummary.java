@@ -1,10 +1,8 @@
 package com.example.drlapp.models;
 
-/**
- * Tổng điểm của một sinh viên trong một học kỳ. Document id: {semesterId}_{studentUid}.
- * Dùng cho bảng xếp hạng (FR09) và để Thành viên 3/4 tra cứu nhanh.
- */
+// Model biểu diễn tổng điểm rèn luyện & CTXH của sinh viên trong một học kỳ
 public class ScoreSummary {
+    // Khai báo thuộc tính
     private String id;
     private String semesterId;
     private String studentUid;
@@ -16,8 +14,10 @@ public class ScoreSummary {
     private int ctxhTotal;
     private long updatedAt;
 
+    // Khởi tạo mặc định
     public ScoreSummary() {}
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

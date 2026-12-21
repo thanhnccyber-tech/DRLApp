@@ -16,21 +16,26 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+// Adapter hiển thị danh sách thông báo
 public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapter.ViewHolder> {
 
+    // Interface xử lý click thông báo
     public interface OnNotificationClickListener {
         void onClick(AppNotification item);
     }
 
+    // Khai báo biến
     private final List<AppNotification> items;
     private final OnNotificationClickListener listener;
     private final SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
 
+    // Khởi tạo Adapter
     public NotificationAdapter(List<AppNotification> items, OnNotificationClickListener listener) {
         this.items = items;
         this.listener = listener;
     }
 
+    // Tạo ViewHolder và nạp Layout
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -39,6 +44,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
         return new ViewHolder(v);
     }
 
+    // Gán dữ liệu lên ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         AppNotification item = items.get(position);
@@ -51,15 +57,19 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
         h.itemView.setOnClickListener(v -> listener.onClick(item));
     }
 
+    // Lấy số lượng phần tử
     @Override
     public int getItemCount() {
         return items.size();
     }
 
+    // Class ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
+        // Khai báo View
         final TextView tvTitle, tvBody, tvTime;
         final View dotUnread;
 
+        // Ánh xạ View từ layout
         ViewHolder(@NonNull View v) {
             super(v);
             tvTitle = v.findViewById(R.id.tvTitle);

@@ -22,6 +22,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.messaging.FirebaseMessaging;
 
+// Class bổ trợ gửi và tạo thông báo hệ thống
 public final class NotificationHelper {
 
     public static final String CHANNEL_ID = "drl_app_notifications";
@@ -29,7 +30,7 @@ public final class NotificationHelper {
 
     private NotificationHelper() {}
 
-    /** Lấy FCM token hiện tại và lưu vào users/{uid}.fcmToken. */
+    // Lấy FCM token hiện tại và lưu vào Firestore
     public static void syncFcmToken() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (TextUtils.isEmpty(uid)) return;
@@ -38,6 +39,7 @@ public final class NotificationHelper {
                 .addOnSuccessListener(token -> saveTokenForCurrentUser(token));
     }
 
+    // Lưu token FCM cho tài khoản đang đăng nhập
     public static void saveTokenForCurrentUser(String token) {
         String uid = FirebaseAuth.getInstance().getUid();
         if (TextUtils.isEmpty(uid) || TextUtils.isEmpty(token)) return;
@@ -48,7 +50,7 @@ public final class NotificationHelper {
                 .update("fcmToken", token);
     }
 
-    /** Ghi 1 thông báo mới vào Trung tâm thông báo cho người dùng đích. */
+    // Gửi 1 thông báo mới vào Firestore cho người dùng đích
     public static void sendInAppNotification(String targetUid, String title, String body, String type) {
         if (TextUtils.isEmpty(targetUid)) return;
 
@@ -59,7 +61,7 @@ public final class NotificationHelper {
         ref.set(notif);
     }
 
-    /** Hiển thị thông báo đẩy lên thanh trạng thái Android. */
+    // Hiển thị thông báo đẩy trên thanh trạng thái Android
     public static void showLocalNotification(Context context, String title, String body) {
         createChannelIfNeeded(context);
 
@@ -88,6 +90,7 @@ public final class NotificationHelper {
                 .notify((int) (System.currentTimeMillis() & 0x7fffffff), builder.build());
     }
 
+    // Tạo Kênh thông báo (Notification Channel) trên Android O trở lên
     private static void createChannelIfNeeded(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(

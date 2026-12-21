@@ -37,17 +37,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** FR16: Dashboard thống kê toàn trường (tỷ lệ xếp loại ĐRL & tiến độ ngày CTXH). */
+// Màn hình báo cáo và biểu đồ thống kê điểm rèn luyện & CTXH Toàn trường
 public class StatisticsActivity extends AppCompatActivity {
 
+    // Khai báo hằng số mục tiêu CTXH
     private static final double CTXH_TARGET = 15.0;
 
+    // Khai báo View giao diện
     private Spinner spinnerSemester;
     private ProgressBar progressBar;
     private TextView tvTotalStudents, tvGoodRate, tvCtxhPassRate;
     private PieChart pieChartDrl;
     private BarChart barChartCtxh;
 
+    // Khai báo kết nối Firestore và danh sách
     private FirebaseFirestore db;
     private final List<Semester> semesters = new ArrayList<>();
 
@@ -56,11 +59,14 @@ public class StatisticsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_statistics);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         spinnerSemester = findViewById(R.id.spinnerSemester);
         progressBar = findViewById(R.id.progressBar);
         tvTotalStudents = findViewById(R.id.tvTotalStudents);
@@ -69,10 +75,14 @@ public class StatisticsActivity extends AppCompatActivity {
         pieChartDrl = findViewById(R.id.pieChartDrl);
         barChartCtxh = findViewById(R.id.barChartCtxh);
 
+        // Cấu hình giao diện biểu đồ tròn và cột
         setupChartAppearance();
+
+        // Tải danh sách học kỳ
         loadSemesters();
     }
 
+    // Cấu hình thông số thẩm mỹ cho biểu đồ MPAndroidChart
     private void setupChartAppearance() {
         pieChartDrl.setUsePercentValues(true);
         pieChartDrl.getDescription().setEnabled(false);
@@ -103,6 +113,7 @@ public class StatisticsActivity extends AppCompatActivity {
         xAxis.setGranularity(1f);
     }
 
+    // Tải danh sách học kỳ từ Firestore
     private void loadSemesters() {
         progressBar.setVisibility(View.VISIBLE);
         db.collection(Constants.COL_SEMESTERS).get()
@@ -149,6 +160,7 @@ public class StatisticsActivity extends AppCompatActivity {
                 });
     }
 
+    // Tải số liệu thống kê cho học kỳ được chọn
     private void loadStatsForSemester(String semesterId) {
         progressBar.setVisibility(View.VISIBLE);
         db.collection(Constants.COL_SCORE_SUMMARIES)
@@ -190,6 +202,7 @@ public class StatisticsActivity extends AppCompatActivity {
                 });
     }
 
+    // Cập nhật các chỉ số KPI
     private void updateKpis(int total, int goodCount, int ctxhPassCount) {
         tvTotalStudents.setText(String.valueOf(total));
         if (total == 0) {
@@ -201,6 +214,7 @@ public class StatisticsActivity extends AppCompatActivity {
         tvCtxhPassRate.setText(String.format(Locale.US, "%.0f%%", (ctxhPassCount * 100.0) / total));
     }
 
+    // Bơm dữ liệu vào Biểu đồ tròn xếp loại ĐRL
     private void renderPieChart(int xuatSac, int tot, int kha, int trungBinh, int yeuKem) {
         List<PieEntry> entries = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -230,6 +244,7 @@ public class StatisticsActivity extends AppCompatActivity {
         pieChartDrl.invalidate();
     }
 
+    // Bơm dữ liệu vào Biểu đồ cột phân bố điểm CTXH
     private void renderBarChart(int c0_4, int c5_9, int c10_14, int c15Plus) {
         if (c0_4 + c5_9 + c10_14 + c15Plus == 0) {
             barChartCtxh.clear();

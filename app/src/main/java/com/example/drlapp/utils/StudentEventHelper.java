@@ -2,10 +2,11 @@ package com.example.drlapp.utils;
 
 import com.example.drlapp.models.Event;
 
-/** Quy tắc hiển thị nút thao tác của sinh viên cho một sự kiện (dùng chung cho danh sách + chi tiết). */
+// Class bổ trợ xác định hành động của sinh viên đối với sự kiện
 public final class StudentEventHelper {
     private StudentEventHelper() {}
 
+    // Trạng thái thao tác khả dụng
     public static class Action {
         public String label;
         public int pillKind;
@@ -14,7 +15,7 @@ public final class StudentEventHelper {
         public boolean canScan;
     }
 
-    /** regStatus: null nếu chưa đăng ký, hoặc REGISTERED / ATTENDED. */
+    // Xác định các quyền nút bấm dựa trên thời gian và trạng thái đăng ký
     public static Action resolve(Event e, String regStatus, long now) {
         Action a = new Action();
         if (Constants.EVENT_STATUS_CANCELLED.equals(e.getStatus())) {
@@ -51,10 +52,12 @@ public final class StudentEventHelper {
         return a;
     }
 
+    // Kiểm tra sự kiện đã hết chỗ chưa
     public static boolean isFull(Event e) {
         return e.getMaxParticipants() > 0 && e.getRegisteredCount() >= e.getMaxParticipants();
     }
 
+    // Định dạng nhãn hiển thị điểm số
     public static String pointBadge(Event e) {
         String badge = "+" + e.getPoints() + " " + e.getPointType();
         if (Constants.POINT_TYPE_DRL.equals(e.getPointType()) && e.getCriterionName() != null) {

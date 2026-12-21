@@ -15,13 +15,16 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+// Class bổ trợ hiển thị hộp thoại nhập dữ liệu (Dialog)
 public final class DialogHelper {
     private DialogHelper() {}
 
+    // Interface callback xác nhận nhập liệu
     public interface OnInputConfirmListener {
         void onConfirm(String text);
     }
 
+    // Hiển thị hộp thoại nhập văn bản tùy chỉnh
     public static void showInputDialog(Context context, String title, String message,
                                        String hint, String defaultValue, int inputType,
                                        OnInputConfirmListener listener) {

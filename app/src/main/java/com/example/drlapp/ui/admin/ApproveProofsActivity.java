@@ -17,7 +17,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.drlapp.R;
 import com.example.drlapp.models.Event;
 import com.example.drlapp.models.Evidence;
+import com.example.drlapp.models.Semester;
+import com.example.drlapp.models.User;
 import com.example.drlapp.utils.Constants;
+import com.example.drlapp.utils.NotificationHelper;
 import com.example.drlapp.utils.ScoreHelper;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -25,25 +28,24 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
-import com.example.drlapp.utils.NotificationHelper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.example.drlapp.models.Semester;
-import com.example.drlapp.models.User;
-
-/** FR14: Duyệt minh chứng ngoài trường & Duyệt đề xuất cộng điểm sự kiện bằng WriteBatch. */
+// Màn hình duyệt minh chứng ngoài trường & duyệt cộng điểm sự kiện hàng loạt
 public class ApproveProofsActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện
     private RecyclerView rvContent;
     private TextView tvEmpty;
     private ProgressBar progressBar;
 
+    // Khai báo kết nối Firestore
     private FirebaseFirestore db;
 
+    // Khai báo danh sách và Adapter cho 2 tab
     private final List<Evidence> pendingEvidences = new ArrayList<>();
     private final List<EventProposalAdapter.ProposalItem> eventProposals = new ArrayList<>();
 
@@ -57,16 +59,20 @@ public class ApproveProofsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_approve_proofs);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View
         rvContent = findViewById(R.id.rvContent);
         tvEmpty = findViewById(R.id.tvEmpty);
         progressBar = findViewById(R.id.progressBar);
         rvContent.setLayoutManager(new LinearLayoutManager(this));
 
+        // Khởi tạo Adapter cho Minh chứng
         evidenceAdapter = new EvidenceAdminAdapter(pendingEvidences,
                 new EvidenceAdminAdapter.OnEvidenceActionListener() {
                     @Override
@@ -85,8 +91,10 @@ public class ApproveProofsActivity extends AppCompatActivity {
                     }
                 });
 
+        // Khởi tạo Adapter cho Đề xuất sự kiện
         proposalAdapter = new EventProposalAdapter(eventProposals, this::confirmApproveEventBatch);
 
+        // Lắng nghe sự kiện chuyển Tab
         TabLayout tabLayout = findViewById(R.id.tabLayout);
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -99,9 +107,11 @@ public class ApproveProofsActivity extends AppCompatActivity {
             @Override public void onTabReselected(TabLayout.Tab tab) {}
         });
 
+        // Tải dữ liệu tab mặc định
         loadCurrentTab();
     }
 
+    // Tải dữ liệu tương ứng với Tab đang chọn
     private void loadCurrentTab() {
         if (currentTab == 0) {
             rvContent.setAdapter(evidenceAdapter);
@@ -112,14 +122,15 @@ public class ApproveProofsActivity extends AppCompatActivity {
         }
     }
 
-    // ==================== TAB 1: MINH CHỨNG NGOÀI TRƯỜNG ====================
+    // TAB 1: Minh chứng ngoài trường
 
+    // Tải danh sách minh chứng đang chờ duyệt
     private void loadPendingEvidences() {
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
 
         db.collection(Constants.COL_EVIDENCES)
-                .whereEqualTo("status", Constants.EVIDENCE_PENDING)
+                .whereEqualTo("status", Constants.EVIDENCE_STATUS_PENDING)
                 .get()
                 .addOnSuccessListener(snapshots -> {
                     progressBar.setVisibility(View.GONE);
@@ -141,11 +152,12 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 });
     }
 
+    // Duyệt minh chứng ngoài trường
     private void approveEvidence(Evidence evidence) {
         progressBar.setVisibility(View.VISIBLE);
         db.collection(Constants.COL_EVIDENCES)
                 .document(evidence.getId())
-                .update("status", Constants.EVIDENCE_APPROVED, "rejectReason", "")
+                .update("status", Constants.EVIDENCE_STATUS_APPROVED, "rejectReason", "")
                 .addOnSuccessListener(unused -> {
                     syncStudentScore(evidence.getStudentUid(), evidence.getSemesterId());
                     NotificationHelper.sendInAppNotification(
@@ -162,6 +174,7 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 });
     }
 
+    // Hiển thị hộp thoại nhập lý do từ chối minh chứng
     private void showRejectDialog(Evidence evidence) {
         EditText edtReason = new EditText(this);
         edtReason.setHint("Nhập lý do từ chối...");
@@ -180,7 +193,7 @@ public class ApproveProofsActivity extends AppCompatActivity {
                     progressBar.setVisibility(View.VISIBLE);
                     db.collection(Constants.COL_EVIDENCES)
                             .document(evidence.getId())
-                            .update("status", Constants.EVIDENCE_REJECTED, "rejectReason", reason)
+                            .update("status", Constants.EVIDENCE_STATUS_REJECTED, "rejectReason", reason)
                             .addOnSuccessListener(unused -> {
                                 NotificationHelper.sendInAppNotification(
                                         evidence.getStudentUid(),
@@ -199,6 +212,7 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Mở liên kết ảnh minh chứng
     private void openImageUrl(String url) {
         if (TextUtils.isEmpty(url)) return;
         try {
@@ -208,8 +222,9 @@ public class ApproveProofsActivity extends AppCompatActivity {
         }
     }
 
-    // ==================== TAB 2: ĐỀ XUẤT SỰ KIỆN (WRITEBATCH) ====================
+    // TAB 2: Đề xuất sự kiện
 
+    // Tải danh sách các sự kiện có sinh viên điểm danh chờ duyệt cộng điểm
     private void loadEventProposals() {
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
@@ -266,6 +281,7 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 });
     }
 
+    // Xác nhận duyệt cộng điểm hàng loạt cho sự kiện
     private void confirmApproveEventBatch(EventProposalAdapter.ProposalItem item) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Duyệt cộng điểm hàng loạt")
@@ -276,6 +292,7 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Thực thi duyệt cộng điểm hàng loạt bằng WriteBatch
     private void executeBatchApprove(Event event) {
         progressBar.setVisibility(View.VISIBLE);
         db.collection(Constants.COL_REGISTRATIONS)
@@ -322,10 +339,12 @@ public class ApproveProofsActivity extends AppCompatActivity {
                 });
     }
 
+    // Hiển thị thông báo Toast
     private void toast(String msg) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     }
 
+    // Đồng bộ lại điểm ĐRL/CTXH của sinh viên
     private void syncStudentScore(String studentUid, String semesterId) {
         if (TextUtils.isEmpty(studentUid) || TextUtils.isEmpty(semesterId)) return;
 

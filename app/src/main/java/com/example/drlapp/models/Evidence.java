@@ -2,8 +2,9 @@ package com.example.drlapp.models;
 
 import com.example.drlapp.utils.Constants;
 
-/** Phiếu minh chứng hoạt động ngoài trường do sinh viên nộp (FR06). Thành viên 3 duyệt/từ chối. */
+// Model biểu diễn minh chứng ngoài trường do sinh viên nộp
 public class Evidence {
+    // Khai báo thuộc tính
     private String id;
     private String studentUid;
     private String studentId;
@@ -16,16 +17,18 @@ public class Evidence {
     private long activityTime;
     private String pointType;      // DRL hoặc CTXH
     private String criterionId;    // Null nếu là CTXH
-    private String criterionName;  // Mã tiêu chí (TC1...) để hiển thị nhanh
+    private String criterionName;  // Mã tiêu chí
     private String imageUrl;
     private String status = Constants.EVIDENCE_STATUS_PENDING;
-    private int points;            // Điểm được duyệt (người duyệt điền, mặc định 0 khi chưa duyệt)
+    private int points;            // Điểm được duyệt
     private String reviewerNote;
     private long createdAt;
     private long reviewedAt;
 
+    // Khởi tạo mặc định
     public Evidence() {}
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

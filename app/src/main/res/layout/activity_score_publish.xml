@@ -15,7 +15,6 @@
         app:title="Công bố điểm &amp; Khiếu nại"
         app:titleTextColor="@color/white" />
 
-    <!-- Khối điều khiển trạng thái học kỳ -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

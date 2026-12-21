@@ -4,21 +4,24 @@ import com.example.drlapp.models.User;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-/** Cache hồ sơ người dùng đang đăng nhập để các màn hình Sinh viên không phải đọc lại Firestore liên tục. */
+// Class quản lý bộ nhớ đệm (Cache) thông tin tài khoản người dùng đang đăng nhập
 public final class UserSession {
     private UserSession() {}
 
     private static User cachedUser;
 
+    // Callback tải thông tin người dùng
     public interface Callback {
         void onLoaded(User user);
         void onError(String message);
     }
 
+    // Xóa bộ nhớ đệm khi đăng xuất
     public static void clear() {
         cachedUser = null;
     }
 
+    // Tải thông tin người dùng (Lấy từ bộ nhớ đệm nếu có)
     public static void load(Callback callback) {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) {

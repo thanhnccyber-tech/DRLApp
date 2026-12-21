@@ -1,6 +1,8 @@
 package com.example.drlapp.models;
 
+// Model biểu diễn thông báo hệ thống gửi đến người dùng
 public class AppNotification {
+    // Khai báo thuộc tính
     private String id;
     private String userUid;
     private String title;
@@ -9,8 +11,10 @@ public class AppNotification {
     private boolean read;
     private long createdAt;
 
+    // Khởi tạo mặc định
     public AppNotification() {}
 
+    // Khởi tạo đầy đủ tham số
     public AppNotification(String id, String userUid, String title, String body, String type, long createdAt) {
         this.id = id;
         this.userUid = userUid;
@@ -21,6 +25,7 @@ public class AppNotification {
         this.createdAt = createdAt;
     }
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

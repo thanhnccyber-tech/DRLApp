@@ -35,15 +35,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** FR07: bảng điểm ĐRL theo tiêu chí + xếp loại, và thanh tiến độ tích lũy điểm CTXH. */
+// Fragment hiển thị bảng điểm ĐRL theo tiêu chí, lịch sử học kỳ & điểm CTXH
 public class StudentScoreFragment extends Fragment {
 
+    // Khai báo View giao diện
     private MaterialAutoCompleteTextView dropSemester;
     private View sectionDrl, sectionCtxh;
     private TextView tvDrlTotal, tvDrlGrade, tvDrlSemester, tvSemesterStatus,
             tvCriteriaEmpty, tvDrlEmpty, tvCtxhTotal, tvCtxhRequired, tvCtxhProgressText, tvCtxhEmpty;
     private LinearProgressIndicator progressCtxh;
 
+    // Khai báo danh sách dữ liệu và Adapters
     private final List<Semester> semesters = new ArrayList<>();
     private final List<ProgressRowAdapter.Row> criteriaRows = new ArrayList<>();
     private final List<ProgressRowAdapter.Row> historyRows = new ArrayList<>();
@@ -52,6 +54,7 @@ public class StudentScoreFragment extends Fragment {
     private ProgressRowAdapter criteriaAdapter, historyAdapter;
     private ScoreItemAdapter drlAdapter, ctxhAdapter;
 
+    // Khai báo dữ liệu người dùng và học kỳ
     private User user;
     private Semester selectedSemester;
 
@@ -66,6 +69,7 @@ public class StudentScoreFragment extends Fragment {
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(v, savedInstanceState);
 
+        // Ánh xạ View giao diện
         dropSemester = v.findViewById(R.id.dropSemester);
         sectionDrl = v.findViewById(R.id.sectionDrl);
         sectionCtxh = v.findViewById(R.id.sectionCtxh);
@@ -81,6 +85,7 @@ public class StudentScoreFragment extends Fragment {
         tvCtxhEmpty = v.findViewById(R.id.tvCtxhEmpty);
         progressCtxh = v.findViewById(R.id.progressCtxh);
 
+        // Cấu hình các Adapters
         criteriaAdapter = new ProgressRowAdapter(criteriaRows);
         historyAdapter = new ProgressRowAdapter(historyRows);
         drlAdapter = new ScoreItemAdapter(drlItems);
@@ -90,6 +95,7 @@ public class StudentScoreFragment extends Fragment {
         setupList(v, R.id.rvDrlItems, drlAdapter);
         setupList(v, R.id.rvCtxhItems, ctxhAdapter);
 
+        // Lắng nghe sự kiện chuyển Tab giữa ĐRL và CTXH
         TabLayout tabs = v.findViewById(R.id.tabLayout);
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -102,6 +108,7 @@ public class StudentScoreFragment extends Fragment {
             @Override public void onTabReselected(TabLayout.Tab tab) {}
         });
 
+        // Sự kiện các nút chức năng (Xem/khiếu nại điểm, Bảng xếp hạng, Nộp minh chứng)
         v.findViewById(R.id.btnReview).setOnClickListener(x -> {
             Intent i = new Intent(requireContext(), ScoreReviewActivity.class);
             if (selectedSemester != null) i.putExtra(ScoreReviewActivity.EXTRA_SEMESTER_ID, selectedSemester.getId());
@@ -118,6 +125,7 @@ public class StudentScoreFragment extends Fragment {
         tvCtxhRequired.setText("/ " + Constants.CTXH_REQUIRED_POINTS + " điểm tối thiểu tốt nghiệp");
         bindCtxh(0);
 
+        // Tải thông tin người dùng
         UserSession.load(new UserSession.Callback() {
             @Override
             public void onLoaded(User u) {
@@ -132,6 +140,7 @@ public class StudentScoreFragment extends Fragment {
         });
     }
 
+    // Cấu hình danh sách RecyclerView
     private void setupList(View root, int id, RecyclerView.Adapter<?> adapter) {
         RecyclerView rv = root.findViewById(id);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -141,10 +150,10 @@ public class StudentScoreFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Quay lại từ màn hình khác (quét QR, nộp minh chứng...) thì tải lại điểm mới nhất
         if (user != null && selectedSemester != null) loadScores();
     }
 
+    // Tải danh sách học kỳ
     private void loadSemesters() {
         SemesterHelper.loadAll(new SemesterHelper.Callback() {
             @Override
@@ -170,6 +179,7 @@ public class StudentScoreFragment extends Fragment {
         });
     }
 
+    // Tải và đồng bộ điểm ĐRL & CTXH của học kỳ chọn
     private void loadScores() {
         ScoreHelper.loadAndSync(user, selectedSemester, new ScoreHelper.Callback() {
             @Override
@@ -191,6 +201,7 @@ public class StudentScoreFragment extends Fragment {
         });
     }
 
+    // Bơm dữ liệu ĐRL lên giao diện
     private void bindDrl(ScoreHelper.Result r) {
         tvDrlTotal.setText(String.valueOf(r.drlTotal));
         tvDrlGrade.setText("Xếp loại: " + ScoreHelper.grade(r.drlTotal));
@@ -215,6 +226,7 @@ public class StudentScoreFragment extends Fragment {
         tvDrlEmpty.setVisibility(drlItems.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
+    // Bơm dữ liệu CTXH lên giao diện
     private void bindCtxh(int total) {
         int required = Constants.CTXH_REQUIRED_POINTS;
         tvCtxhTotal.setText(String.valueOf(total));
@@ -225,7 +237,7 @@ public class StudentScoreFragment extends Fragment {
                 : percent + "% · còn thiếu " + (required - total) + " điểm");
     }
 
-    /** Điểm ĐRL qua các học kỳ, lấy từ score_summaries của chính sinh viên. */
+    // Tải lịch sử điểm rèn luyện qua các học kỳ
     private void loadSemesterHistory() {
         FirebaseFirestore.getInstance().collection(Constants.COL_SCORE_SUMMARIES)
                 .whereEqualTo("studentUid", user.getUid())
@@ -240,7 +252,6 @@ public class StudentScoreFragment extends Fragment {
                         ScoreSummary s = doc.toObject(ScoreSummary.class);
                         if (s != null) list.add(s);
                     }
-                    // Sắp theo thứ tự học kỳ trong danh sách (mới -> cũ) rồi đảo lại cho dễ nhìn xu hướng
                     List<String> order = new ArrayList<>();
                     for (Semester s : semesters) order.add(s.getId());
                     list.sort((a, b) -> Integer.compare(order.indexOf(b.getSemesterId()), order.indexOf(a.getSemesterId())));
@@ -255,6 +266,7 @@ public class StudentScoreFragment extends Fragment {
                 });
     }
 
+    // Hiển thị Toast
     private void toast(String m) {
         if (isAdded()) Toast.makeText(requireContext(), m, Toast.LENGTH_LONG).show();
     }

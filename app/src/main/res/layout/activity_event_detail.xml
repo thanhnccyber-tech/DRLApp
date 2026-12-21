@@ -27,7 +27,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Thông tin tổng quan sự kiện -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -197,7 +196,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Mô tả sự kiện -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -234,7 +232,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Nút thao tác Ban tổ chức -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOpenAttendance"
                 android:layout_width="match_parent"
@@ -288,7 +285,6 @@
                     app:strokeColor="@color/red_text" />
             </LinearLayout>
 
-            <!-- Danh sách sinh viên đăng ký -->
             <TextView
                 android:id="@+id/tvRegHeader"
                 android:layout_width="match_parent"

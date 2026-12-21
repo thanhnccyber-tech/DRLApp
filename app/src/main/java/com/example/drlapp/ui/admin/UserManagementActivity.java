@@ -34,20 +34,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** FR16: Quản lý tài khoản (tạo mới, phân quyền STUDENT/ORGANIZER, khóa/mở khóa). */
+// Màn hình Quản lý tài khoản người dùng
 public class UserManagementActivity extends AppCompatActivity {
 
     private static final String SECONDARY_APP_NAME = "SecondaryAdminApp";
 
+    // Khai báo View giao diện
     private TextInputEditText edtSearch;
     private ChipGroup chipGroupRole;
     private TextView tvEmpty;
     private ProgressBar progressBar;
 
+    // Khai báo danh sách và Adapter tài khoản
     private final List<User> allUsers = new ArrayList<>();
     private final List<User> shownUsers = new ArrayList<>();
     private UserAdapter adapter;
 
+    // Khai báo kết nối Firestore
     private FirebaseFirestore db;
     private ListenerRegistration userListener;
 
@@ -56,16 +59,20 @@ public class UserManagementActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_management);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         edtSearch = findViewById(R.id.edtSearch);
         chipGroupRole = findViewById(R.id.chipGroupRole);
         tvEmpty = findViewById(R.id.tvEmpty);
         progressBar = findViewById(R.id.progressBar);
 
+        // Cấu hình RecyclerView
         RecyclerView rv = findViewById(R.id.rvUsers);
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new UserAdapter(shownUsers, FirebaseAuth.getInstance().getUid(),
@@ -82,6 +89,7 @@ public class UserManagementActivity extends AppCompatActivity {
                 });
         rv.setAdapter(adapter);
 
+        // Lắng nghe sự kiện tìm kiếm và lọc vai trò
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -89,11 +97,14 @@ public class UserManagementActivity extends AppCompatActivity {
         });
         chipGroupRole.setOnCheckedStateChangeListener((group, ids) -> applyFilters());
 
+        // Sự kiện nút thêm tài khoản mới
         findViewById(R.id.fabAddUser).setOnClickListener(v -> showCreateUserDialog());
 
+        // Tải và lắng nghe danh sách người dùng
         listenUsers();
     }
 
+    // Lắng nghe danh sách tài khoản theo thời gian thực từ Firestore
     private void listenUsers() {
         userListener = db.collection(Constants.COL_USERS)
                 .addSnapshotListener((snapshots, e) -> {
@@ -115,6 +126,7 @@ public class UserManagementActivity extends AppCompatActivity {
                 });
     }
 
+    // Lọc danh sách tài khoản theo từ khóa và Chip vai trò
     private void applyFilters() {
         String keyword = edtSearch.getText() != null
                 ? edtSearch.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
@@ -137,6 +149,7 @@ public class UserManagementActivity extends AppCompatActivity {
         tvEmpty.setVisibility(shownUsers.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
+    // Hộp thoại đổi vai trò người dùng (Sinh viên <-> Ban tổ chức)
     private void showChangeRoleDialog(User user) {
         String targetRole = Constants.ROLE_STUDENT.equals(user.getRole())
                 ? Constants.ROLE_ORGANIZER : Constants.ROLE_STUDENT;
@@ -154,6 +167,7 @@ public class UserManagementActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Hộp thoại xác nhận khóa hoặc mở khóa tài khoản
     private void confirmToggleLock(User user) {
         boolean nextActive = !user.isActive();
         new MaterialAlertDialogBuilder(this)
@@ -169,6 +183,7 @@ public class UserManagementActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Hiển thị hộp thoại tạo tài khoản mới
     private void showCreateUserDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_create_user, null);
         TextInputEditText edtFullName = view.findViewById(R.id.edtFullName);
@@ -220,7 +235,7 @@ public class UserManagementActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** Tạo user trên FirebaseApp phụ để giữ nguyên phiên đăng nhập của Admin hiện tại. */
+    // Tạo tài khoản trên app Firebase phụ để không làm ngắt phiên đăng nhập Admin
     private void createUserWithSecondaryAuth(User user, String password) {
         progressBar.setVisibility(View.VISIBLE);
         FirebaseApp secondaryApp;
@@ -258,18 +273,22 @@ public class UserManagementActivity extends AppCompatActivity {
                 });
     }
 
+    // Lấy chuỗi chữ cắt khoảng trắng
     private String textOf(TextInputEditText edt) {
         return edt.getText() != null ? edt.getText().toString().trim() : "";
     }
 
+    // Chuỗi an toàn
     private String safe(String s) {
         return s != null ? s : "";
     }
 
+    // Hiển thị Toast
     private void toast(String msg) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     }
 
+    // Hủy listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

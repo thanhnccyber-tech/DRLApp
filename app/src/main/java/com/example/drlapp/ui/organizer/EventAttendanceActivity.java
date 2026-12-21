@@ -29,16 +29,21 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
 import java.util.List;
 
+// Màn hình điểm danh sự kiện bằng mã QR động hoặc thủ công
 public class EventAttendanceActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_EVENT_ID = "extra_event_id";
 
+    // Khai báo các View giao diện
     private TextView tvEventTitle, tvQrCountdown, tvAttendedCount;
     private ImageView imgQrCode;
 
+    // Khai báo danh sách và Adapter điểm danh
     private final List<EventRegistration> attendedList = new ArrayList<>();
     private RegistrationAdapter adapter;
 
+    // Khai báo Firestore và biến quản lý QR
     private FirebaseFirestore db;
     private String eventId;
     private Event currentEvent;
@@ -50,6 +55,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_event_attendance);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
         eventId = getIntent().getStringExtra(EXTRA_EVENT_ID);
         if (eventId == null) {
@@ -57,25 +63,31 @@ public class EventAttendanceActivity extends AppCompatActivity {
             return;
         }
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         tvEventTitle = findViewById(R.id.tvEventTitle);
         tvQrCountdown = findViewById(R.id.tvQrCountdown);
         tvAttendedCount = findViewById(R.id.tvAttendedCount);
         imgQrCode = findViewById(R.id.imgQrCode);
 
+        // Cấu hình RecyclerView danh sách sinh viên đã điểm danh
         RecyclerView rvAttendedList = findViewById(R.id.rvAttendedList);
         rvAttendedList.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RegistrationAdapter(attendedList);
         rvAttendedList.setAdapter(adapter);
 
+        // Sự kiện điểm danh thủ công bằng MSSV
         findViewById(R.id.btnManualCheckIn).setOnClickListener(v -> showManualCheckInDialog());
 
+        // Tải thông tin sự kiện, bắt đầu mã QR và lắng nghe danh sách điểm danh
         loadEventAndStartQr();
         listenAttendedStudents();
     }
 
+    // Tải thông tin sự kiện và khởi tạo cơ chế QR động
     private void loadEventAndStartQr() {
         db.collection(Constants.COL_EVENTS).document(eventId).get()
                 .addOnSuccessListener(doc -> {
@@ -102,6 +114,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
                 });
     }
 
+    // Bắt đầu đếm ngược và tự động đổi mã QR mỗi 30 giây
     private void startQrRotation() {
         if (!EventHelper.isQrAttendanceOpen(currentEvent, System.currentTimeMillis())) {
             Toast.makeText(this, "Đã hết thời gian điểm danh QR của sự kiện", Toast.LENGTH_SHORT).show();
@@ -133,6 +146,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
         }.start();
     }
 
+    // Tạo lại ảnh mã QR động mới dựa trên payload bảo mật
     private void refreshQrCode() {
         if (currentEvent == null) return;
         String payload = QrCodeHelper.buildDynamicPayload(
@@ -146,6 +160,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
         }
     }
 
+    // Lắng nghe danh sách sinh viên đã điểm danh thành công
     private void listenAttendedStudents() {
         attendedListener = db.collection(Constants.COL_REGISTRATIONS)
                 .whereEqualTo("eventId", eventId)
@@ -168,6 +183,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
                 });
     }
 
+    // Hiển thị hộp thoại nhập MSSV để điểm danh thủ công
     private void showManualCheckInDialog() {
         DialogHelper.showInputDialog(
                 this,
@@ -180,6 +196,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
         );
     }
 
+    // Thực hiện điểm danh thủ công qua MSSV
     private void performManualCheckIn(String mssv) {
         if (TextUtils.isEmpty(mssv)) {
             Toast.makeText(this, "Vui lòng nhập MSSV", Toast.LENGTH_SHORT).show();
@@ -216,6 +233,7 @@ public class EventAttendanceActivity extends AppCompatActivity {
                         Toast.makeText(this, "Lỗi điểm danh: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 
+    // Hủy bộ đếm thời gian QR và listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

@@ -30,10 +30,13 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
 import java.util.List;
 
+// Màn hình chi tiết sự kiện dành cho Ban tổ chức
 public class EventDetailActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_EVENT_ID = "extra_event_id";
 
+    // Khai báo các View giao diện
     private TextView tvDetailPointBadge, tvDetailStatus, tvDetailTitle, tvDetailDesc;
     private TextView tvRegTime, tvEventTime, tvEventLocation;
     private TextView tvSlotSummary, tvAttendedSummary, tvRegHeader, tvEmptyReg;
@@ -41,9 +44,11 @@ public class EventDetailActivity extends AppCompatActivity {
     private LinearLayout layoutOrganizerActions;
     private View btnOpenAttendance;
 
+    // Khai báo danh sách và Adapter đăng ký
     private final List<EventRegistration> registrationList = new ArrayList<>();
     private RegistrationAdapter regAdapter;
 
+    // Khai báo Firestore và biến quản lý sự kiện
     private FirebaseFirestore db;
     private String eventId;
     private Event currentEvent;
@@ -54,6 +59,7 @@ public class EventDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_event_detail);
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
         eventId = getIntent().getStringExtra(EXTRA_EVENT_ID);
         if (eventId == null) {
@@ -61,9 +67,11 @@ public class EventDetailActivity extends AppCompatActivity {
             return;
         }
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View giao diện
         tvDetailPointBadge = findViewById(R.id.tvDetailPointBadge);
         tvDetailStatus = findViewById(R.id.tvDetailStatus);
         tvDetailTitle = findViewById(R.id.tvDetailTitle);
@@ -79,11 +87,13 @@ public class EventDetailActivity extends AppCompatActivity {
         layoutOrganizerActions = findViewById(R.id.layoutOrganizerActions);
         btnOpenAttendance = findViewById(R.id.btnOpenAttendance);
 
+        // Cấu hình RecyclerView danh sách sinh viên đăng ký
         RecyclerView rvRegistrations = findViewById(R.id.rvRegistrations);
         rvRegistrations.setLayoutManager(new LinearLayoutManager(this));
         regAdapter = new RegistrationAdapter(registrationList);
         rvRegistrations.setAdapter(regAdapter);
 
+        // Sự kiện mở màn hình điểm danh QR
         btnOpenAttendance.setOnClickListener(v -> {
             String reason = EventHelper.getQrUnavailableReason(currentEvent, System.currentTimeMillis());
             if (reason != null) {
@@ -95,18 +105,22 @@ public class EventDetailActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Sự kiện chỉnh sửa sự kiện
         findViewById(R.id.btnEditEvent).setOnClickListener(v -> {
             Intent intent = new Intent(this, CreateEditEventActivity.class);
             intent.putExtra(CreateEditEventActivity.EXTRA_EVENT_ID, eventId);
             startActivity(intent);
         });
 
+        // Sự kiện hủy sự kiện
         findViewById(R.id.btnCancelEvent).setOnClickListener(v -> confirmCancelEvent());
 
+        // Lắng nghe dữ liệu sự kiện và danh sách đăng ký
         listenEventDetail();
         listenRegistrations();
     }
 
+    // Lắng nghe thông tin chi tiết sự kiện theo thời gian thực
     private void listenEventDetail() {
         eventListener = db.collection(Constants.COL_EVENTS).document(eventId)
                 .addSnapshotListener((doc, e) -> {
@@ -122,6 +136,7 @@ public class EventDetailActivity extends AppCompatActivity {
                 });
     }
 
+    // Lắng nghe danh sách sinh viên đăng ký theo thời gian thực
     private void listenRegistrations() {
         regListener = db.collection(Constants.COL_REGISTRATIONS)
                 .whereEqualTo("eventId", eventId)
@@ -143,6 +158,7 @@ public class EventDetailActivity extends AppCompatActivity {
                 });
     }
 
+    // Gán dữ liệu sự kiện lên giao diện
     private void bindEventInfo() {
         if (currentEvent == null) return;
 
@@ -179,6 +195,7 @@ public class EventDetailActivity extends AppCompatActivity {
         updateRegistrationStats();
     }
 
+    // Cập nhật thống kê số lượng đăng ký và điểm danh
     private void updateRegistrationStats() {
         int regCount = registrationList.size();
         int max = currentEvent != null ? currentEvent.getMaxParticipants() : 0;
@@ -196,6 +213,7 @@ public class EventDetailActivity extends AppCompatActivity {
         tvRegHeader.setText("Danh sách sinh viên đăng ký (" + regCount + "/" + max + ")");
     }
 
+    // Xác nhận hủy sự kiện
     private void confirmCancelEvent() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Hủy sự kiện")
@@ -209,6 +227,7 @@ public class EventDetailActivity extends AppCompatActivity {
                 .show();
     }
 
+    // Hủy listeners khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

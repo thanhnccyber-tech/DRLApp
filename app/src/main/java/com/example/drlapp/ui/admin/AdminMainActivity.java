@@ -21,11 +21,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Màn hình chính của Admin (Quản trị viên)
 public class AdminMainActivity extends AppCompatActivity {
 
+    // Khai báo View giao diện
     private TextView tvAdminName, tvAdminSub, btnHomeProfile;
     private TextView tvStatStudents, tvStatEvidences, tvStatComplaints;
 
+    // Khai báo kết nối Firestore và danh sách Listener
     private FirebaseFirestore db;
     private final List<ListenerRegistration> listeners = new ArrayList<>();
 
@@ -33,10 +36,14 @@ public class AdminMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_main);
+
+        // Đồng bộ token FCM cho thông báo
         NotificationHelper.syncFcmToken();
 
+        // Khởi tạo Firebase
         db = FirebaseFirestore.getInstance();
 
+        // Ánh xạ View giao diện
         tvAdminName = findViewById(R.id.tvAdminName);
         tvAdminSub = findViewById(R.id.tvAdminSub);
         btnHomeProfile = findViewById(R.id.btnHomeProfile);
@@ -44,11 +51,13 @@ public class AdminMainActivity extends AppCompatActivity {
         tvStatEvidences = findViewById(R.id.tvStatEvidences);
         tvStatComplaints = findViewById(R.id.tvStatComplaints);
 
+        // Thiết lập sự kiện nút bấm điều hướng
         findViewById(R.id.btnHomeNotifications).setOnClickListener(v ->
                 startActivity(new Intent(this, NotificationsActivity.class)));
         btnHomeProfile.setOnClickListener(v ->
                 startActivity(new Intent(this, ProfileActivity.class)));
 
+        // Sự kiện click các thẻ thống kê nhanh
         findViewById(R.id.cardStatStudents).setOnClickListener(v ->
                 startActivity(new Intent(this, UserManagementActivity.class)));
         findViewById(R.id.cardStatEvidences).setOnClickListener(v ->
@@ -56,6 +65,7 @@ public class AdminMainActivity extends AppCompatActivity {
         findViewById(R.id.cardStatComplaints).setOnClickListener(v ->
                 startActivity(new Intent(this, ScorePublishActivity.class)));
 
+        // Sự kiện click các thẻ chức năng quản trị
         findViewById(R.id.cardSemesterCriteria).setOnClickListener(v ->
                 startActivity(new Intent(this, SemesterCriteriaActivity.class)));
         findViewById(R.id.cardApproveProofs).setOnClickListener(v ->
@@ -67,10 +77,12 @@ public class AdminMainActivity extends AppCompatActivity {
         findViewById(R.id.cardStatistics).setOnClickListener(v ->
                 startActivity(new Intent(this, StatisticsActivity.class)));
 
+        // Tải thông tin Admin và theo dõi số liệu Dashboard
         loadAdminInfo();
         listenDashboardData();
     }
 
+    // Tải thông tin cá nhân Admin
     private void loadAdminInfo() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
@@ -87,7 +99,9 @@ public class AdminMainActivity extends AppCompatActivity {
                 });
     }
 
+    // Lắng nghe theo dõi số liệu Dashboard theo thời gian thực
     private void listenDashboardData() {
+        // Tải tên học kỳ đang hoạt động
         listeners.add(db.collection(Constants.COL_SEMESTERS)
                 .whereEqualTo("active", true)
                 .limit(1)
@@ -103,6 +117,7 @@ public class AdminMainActivity extends AppCompatActivity {
                     }
                 }));
 
+        // Đếm tổng số sinh viên đang hoạt động
         listeners.add(db.collection(Constants.COL_USERS)
                 .whereEqualTo("role", Constants.ROLE_STUDENT)
                 .addSnapshotListener((snapshots, e) -> {
@@ -116,6 +131,7 @@ public class AdminMainActivity extends AppCompatActivity {
                     tvStatStudents.setText(String.valueOf(activeCount));
                 }));
 
+        // Đếm số minh chứng chờ duyệt
         listeners.add(db.collection(Constants.COL_EVIDENCES)
                 .whereEqualTo("status", Constants.EVIDENCE_STATUS_PENDING)
                 .addSnapshotListener((snapshots, e) -> {
@@ -123,6 +139,7 @@ public class AdminMainActivity extends AppCompatActivity {
                     tvStatEvidences.setText(String.valueOf(snapshots.size()));
                 }));
 
+        // Đếm số khiếu nại chờ xử lý
         listeners.add(db.collection(Constants.COL_COMPLAINTS)
                 .whereEqualTo("status", Constants.COMPLAINT_STATUS_PENDING)
                 .addSnapshotListener((snapshots, e) -> {
@@ -131,6 +148,7 @@ public class AdminMainActivity extends AppCompatActivity {
                 }));
     }
 
+    // Hủy các listeners khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();

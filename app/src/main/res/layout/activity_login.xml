@@ -13,7 +13,6 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Logo DRLApp -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="96dp"
             android:layout_height="96dp"

@@ -2,7 +2,9 @@ package com.example.drlapp.models;
 
 import com.example.drlapp.utils.Constants;
 
+// Model biểu diễn lượt đăng ký và điểm danh sự kiện của sinh viên
 public class EventRegistration {
+    // Khai báo thuộc tính
     private String id;          // Định dạng: eventId_studentUid
     private String eventId;
     private String studentUid;
@@ -15,7 +17,7 @@ public class EventRegistration {
     private long registeredAt;
     private long attendedAt;
 
-    // Dữ liệu sự kiện lưu kèm (denormalize) để tính điểm nhanh, không cần join với collection events
+    // Dữ liệu sự kiện lưu kèm để truy vấn nhanh
     private String eventTitle;
     private String semesterId;
     private String pointType;
@@ -24,8 +26,10 @@ public class EventRegistration {
     private int points;
     private boolean pointsApproved;
 
+    // Khởi tạo mặc định
     public EventRegistration() {}
 
+    // Getter và Setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

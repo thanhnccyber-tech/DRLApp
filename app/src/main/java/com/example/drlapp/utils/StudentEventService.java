@@ -6,24 +6,21 @@ import com.example.drlapp.models.User;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Transaction;
 
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Các thao tác ghi dữ liệu sự kiện của sinh viên. Mọi thao tác đều dùng Firestore Transaction
- * để kiểm tra điều kiện và cập nhật bộ đếm (registeredCount / attendedCount) nguyên tử,
- * tránh vượt giới hạn chỗ khi nhiều sinh viên đăng ký cùng lúc.
- */
+// Service xử lý giao dịch đăng ký, hủy đăng ký và điểm danh QR bằng Transaction
 public final class StudentEventService {
     private StudentEventService() {}
 
+    // Callback xử lý thao tác chung
     public interface Callback {
         void onSuccess();
         void onFailure(String message);
     }
 
+    // Kết quả điểm danh
     public static class AttendResult {
         public String eventId;
         public String eventTitle;
@@ -32,16 +29,18 @@ public final class StudentEventService {
         public int points;
     }
 
+    // Callback kết quả điểm danh
     public interface AttendCallback {
         void onSuccess(AttendResult result);
         void onFailure(String message);
     }
 
+    // Sinh ID tài liệu đăng ký
     public static String registrationId(String eventId, String studentUid) {
         return eventId + "_" + studentUid;
     }
 
-    // ---------- FR04: Đăng ký ----------
+    // Đăng ký tham gia sự kiện (dùng Transaction)
     public static void register(User user, String eventId, Callback callback) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         DocumentReference eventRef = db.collection(Constants.COL_EVENTS).document(eventId);
@@ -81,7 +80,7 @@ public final class StudentEventService {
         }).addOnFailureListener(e -> callback.onFailure("Đăng ký thất bại: " + e.getMessage()));
     }
 
-    // ---------- FR04: Hủy đăng ký ----------
+    // Hủy đăng ký sự kiện (dùng Transaction)
     public static void cancel(User user, String eventId, Callback callback) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         DocumentReference eventRef = db.collection(Constants.COL_EVENTS).document(eventId);
@@ -109,11 +108,7 @@ public final class StudentEventService {
         }).addOnFailureListener(e -> callback.onFailure("Hủy đăng ký thất bại: " + e.getMessage()));
     }
 
-    // ---------- FR05: Điểm danh bằng mã QR động ----------
-    /**
-     * @param rawPayload       nội dung đọc được từ mã QR (hoặc do sinh viên nhập tay)
-     * @param expectedEventId  nếu khác null, mã QR bắt buộc thuộc sự kiện này
-     */
+    // Điểm danh bằng mã QR động (dùng Transaction)
     public static void attendByQr(User user, String rawPayload, String expectedEventId, AttendCallback callback) {
         String[] parts = rawPayload == null ? new String[0] : rawPayload.trim().split("\\|");
         if (parts.length != 4 || !"DRL".equals(parts[0])) {
@@ -142,7 +137,6 @@ public final class StudentEventService {
             String closed = EventHelper.getQrUnavailableReason(ev, now);
             if (closed != null) return closed;
 
-            // Đối chiếu mã QR động: đúng sự kiện, đúng secret, nằm trong cửa sổ thời gian 30 giây
             if (!QrCodeHelper.isValidPayload(payload, eventId, ev.getQrSecret())) {
                 return "Mã QR không hợp lệ hoặc đã hết hạn (mã đổi mỗi 30 giây). Hãy quét lại.";
             }
@@ -171,6 +165,7 @@ public final class StudentEventService {
         }).addOnFailureListener(e -> callback.onFailure("Điểm danh thất bại: " + e.getMessage()));
     }
 
+    // Lưu snapshot dữ liệu sự kiện kèm theo lượt đăng ký
     private static void putEventSnapshot(Map<String, Object> map, Event ev) {
         map.put("eventTitle", ev.getTitle());
         map.put("semesterId", ev.getSemesterId());

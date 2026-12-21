@@ -26,15 +26,18 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
-/** FR04: chi tiết sự kiện + Đăng ký / Hủy đăng ký (Firestore Transaction kiểm tra giới hạn chỗ). */
+// Màn hình chi tiết sự kiện cho Sinh viên (Đăng ký / Hủy đăng ký / Quét QR)
 public class StudentEventDetailActivity extends AppCompatActivity {
 
+    // Khai báo Hằng số Intent Extra
     public static final String EXTRA_EVENT_ID = "extra_event_id";
 
+    // Khai báo View giao diện
     private TextView tvTitle, tvPointBadge, tvStatusBadge, tvDescription, tvTime, tvLocation,
             tvRegTime, tvSlots, tvPoints, tvMyStatus;
     private MaterialButton btnPrimary, btnScan;
 
+    // Khai báo biến dữ liệu
     private String eventId;
     private Event currentEvent;
     private String regStatus;
@@ -46,6 +49,7 @@ public class StudentEventDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_event_detail);
 
+        // Lấy Intent Extra
         eventId = getIntent().getStringExtra(EXTRA_EVENT_ID);
         String uid = FirebaseAuth.getInstance().getUid();
         if (eventId == null || uid == null) {
@@ -53,9 +57,11 @@ public class StudentEventDetailActivity extends AppCompatActivity {
             return;
         }
 
+        // Cấu hình Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        // Ánh xạ View
         tvTitle = findViewById(R.id.tvTitle);
         tvPointBadge = findViewById(R.id.tvPointBadge);
         tvStatusBadge = findViewById(R.id.tvStatusBadge);
@@ -69,6 +75,7 @@ public class StudentEventDetailActivity extends AppCompatActivity {
         btnPrimary = findViewById(R.id.btnPrimary);
         btnScan = findViewById(R.id.btnScan);
 
+        // Sự kiện các nút bấm
         btnPrimary.setOnClickListener(v -> onPrimaryClick());
         btnScan.setOnClickListener(v -> {
             Intent intent = new Intent(this, QrScanActivity.class);
@@ -76,6 +83,7 @@ public class StudentEventDetailActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Lắng nghe dữ liệu sự kiện và lượt đăng ký của sinh viên
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         eventListener = db.collection(Constants.COL_EVENTS).document(eventId)
                 .addSnapshotListener((doc, e) -> {
@@ -96,6 +104,7 @@ public class StudentEventDetailActivity extends AppCompatActivity {
                 });
     }
 
+    // Hiển thị thông tin sự kiện và trạng thái thao tác
     private void render() {
         if (currentEvent == null) return;
         Event e = currentEvent;
@@ -148,6 +157,7 @@ public class StudentEventDetailActivity extends AppCompatActivity {
         }
     }
 
+    // Xử lý sự kiện bấm nút Đăng ký / Hủy đăng ký
     private void onPrimaryClick() {
         if (currentEvent == null || busy) return;
         StudentEventHelper.Action action = StudentEventHelper.resolve(currentEvent, regStatus, System.currentTimeMillis());
@@ -163,6 +173,7 @@ public class StudentEventDetailActivity extends AppCompatActivity {
         }
     }
 
+    // Thực thi thao tác Đăng ký hoặc Hủy đăng ký bằng Transaction
     private void runAction(boolean register) {
         setBusy(true);
         UserSession.load(new UserSession.Callback() {
@@ -194,11 +205,13 @@ public class StudentEventDetailActivity extends AppCompatActivity {
         });
     }
 
+    // Trạng thái xử lý
     private void setBusy(boolean b) {
         busy = b;
         render();
     }
 
+    // Hủy listener khi Activity bị hủy
     @Override
     protected void onDestroy() {
         super.onDestroy();
