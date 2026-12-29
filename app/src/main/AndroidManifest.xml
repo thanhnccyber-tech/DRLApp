@@ -86,6 +86,20 @@
             android:name=".ui.common.NotificationsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.common.ManageSurveysActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.common.CreateEditSurveyActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.student.TakeSurveyActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <service
             android:name=".utils.MyFirebaseMessagingService"
             android:exported="false">

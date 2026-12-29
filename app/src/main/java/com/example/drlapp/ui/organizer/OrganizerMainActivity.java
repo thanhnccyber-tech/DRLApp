@@ -77,6 +77,8 @@ public class OrganizerMainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ProfileActivity.class)));
         findViewById(R.id.fabCreateEvent).setOnClickListener(v ->
                 startActivity(new Intent(this, CreateEditEventActivity.class)));
+        findViewById(R.id.fabSurveys).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.drlapp.ui.common.ManageSurveysActivity.class)));
 
         // Cấu hình RecyclerView danh sách sự kiện
         RecyclerView rvEvents = findViewById(R.id.rvEvents);

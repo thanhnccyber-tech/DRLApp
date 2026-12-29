@@ -24,6 +24,23 @@ public final class DialogHelper {
         void onConfirm(String text);
     }
 
+    public interface OnConfirmListener {
+        void onConfirm();
+    }
+
+    // Hiển thị hộp thoại xác nhận đồng ý / hủy
+    public static void confirm(Context context, String title, String message, OnConfirmListener listener) {
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("Đồng ý", (dialog, which) -> {
+                    dialog.dismiss();
+                    if (listener != null) listener.onConfirm();
+                })
+                .setNegativeButton("Hủy", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
     // Hiển thị hộp thoại nhập văn bản tùy chỉnh
     public static void showInputDialog(Context context, String title, String message,
                                        String hint, String defaultValue, int inputType,

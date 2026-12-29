@@ -4,6 +4,7 @@ import com.example.drlapp.models.Criterion;
 import com.example.drlapp.models.Evidence;
 import com.example.drlapp.models.EventRegistration;
 import com.example.drlapp.models.Semester;
+import com.example.drlapp.models.SurveyResponse;
 import com.example.drlapp.models.User;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -23,7 +24,7 @@ public final class ScoreHelper {
     // Model dữ liệu điểm số từ 1 nguồn
     public static class Item {
         public String title;
-        public String source;       // "Sự kiện" hoặc "Minh chứng"
+        public String source;       // "Sự kiện", "Minh chứng" hoặc "Khảo sát"
         public String pointType;
         public String criterionId;
         public String criterionName;
@@ -60,8 +61,10 @@ public final class ScoreHelper {
                 .whereEqualTo("studentUid", studentUid).get();
         com.google.android.gms.tasks.Task<QuerySnapshot> evTask = db.collection(Constants.COL_EVIDENCES)
                 .whereEqualTo("studentUid", studentUid).get();
+        com.google.android.gms.tasks.Task<QuerySnapshot> surveyTask = db.collection(Constants.COL_SURVEY_RESPONSES)
+                .whereEqualTo("studentUid", studentUid).get();
 
-        Tasks.whenAllSuccess(criteriaTask, regTask, evTask)
+        Tasks.whenAllSuccess(criteriaTask, regTask, evTask, surveyTask)
                 .addOnSuccessListener(list -> {
                     Result r = new Result();
                     r.semester = semester;
@@ -108,6 +111,28 @@ public final class ScoreHelper {
                         item.time = ev.getReviewedAt() > 0 ? ev.getReviewedAt() : ev.getActivityTime();
                         item.points = ev.getPoints();
                         addItem(r, item, ev.getSemesterId(), semesterId);
+                    }
+
+                    QuerySnapshot surveySnap = (QuerySnapshot) list.get(3);
+                    if (surveySnap != null) {
+                        for (DocumentSnapshot doc : surveySnap.getDocuments()) {
+                            try {
+                                SurveyResponse resp = doc.toObject(SurveyResponse.class);
+                                if (resp == null) continue;
+                                Item item = new Item();
+                                item.title = resp.getSurveyTitle() != null ? resp.getSurveyTitle() : "Khảo sát";
+                                item.source = "Khảo sát";
+                                item.pointType = resp.getPointType();
+                                item.criterionId = resp.getCriterionId();
+                                item.criterionName = resp.getCriterionName() != null ? resp.getCriterionName() : "Khảo sát cộng điểm";
+                                item.time = resp.getSubmittedAt();
+                                item.points = resp.getPointsAwarded();
+                                addItem(r, item, resp.getSemesterId(), semesterId);
+                            } catch (Exception e) {
+                                // Bỏ qua nếu document bị lỗi định dạng
+                                e.printStackTrace();
+                            }
+                        }
                     }
 
                     computeTotals(r);

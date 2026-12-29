@@ -15,6 +15,8 @@ public final class Constants {
     public static final String COL_CONFIRMATIONS = "score_confirmations";
     public static final String COL_SCORE_SUMMARIES = "score_summaries";
     public static final String COL_NOTIFICATIONS = "notifications";
+    public static final String COL_SURVEYS = "surveys";
+    public static final String COL_SURVEY_RESPONSES = "survey_responses";
 
     // Vai trò người dùng
     public static final String ROLE_STUDENT = "STUDENT";
@@ -46,6 +48,12 @@ public final class Constants {
     public static final String COMPLAINT_STATUS_PENDING = "PENDING";
     public static final String COMPLAINT_STATUS_ACCEPTED = "ACCEPTED";
     public static final String COMPLAINT_STATUS_REJECTED = "REJECTED";
+
+    // Trạng thái khảo sát
+    public static final String SURVEY_STATUS_PENDING = "PENDING";
+    public static final String SURVEY_STATUS_APPROVED = "APPROVED";
+    public static final String SURVEY_STATUS_REJECTED = "REJECTED";
+    public static final String SURVEY_STATUS_CLOSED = "CLOSED";
 
     // Trạng thái học kỳ
     public static final String SEMESTER_STATUS_OPEN = "OPEN";

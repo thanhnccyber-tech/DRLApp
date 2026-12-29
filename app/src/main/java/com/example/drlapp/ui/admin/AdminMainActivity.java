@@ -72,6 +72,8 @@ public class AdminMainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ApproveProofsActivity.class)));
         findViewById(R.id.cardScorePublish).setOnClickListener(v ->
                 startActivity(new Intent(this, ScorePublishActivity.class)));
+        findViewById(R.id.cardSurveys).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.drlapp.ui.common.ManageSurveysActivity.class)));
         findViewById(R.id.cardUserManagement).setOnClickListener(v ->
                 startActivity(new Intent(this, UserManagementActivity.class)));
         findViewById(R.id.cardStatistics).setOnClickListener(v ->

@@ -13,6 +13,7 @@
         android:orientation="vertical"
         android:paddingBottom="18dp">
 
+        <!-- Header lời chào -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="174dp"
@@ -77,17 +78,18 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="@drawable/bg_avatar_white"
+                    android:clickable="true"
+                    android:contentDescription="Mở hồ sơ cá nhân"
+                    android:focusable="true"
                     android:gravity="center"
                     android:text="P"
                     android:textColor="@color/text_link"
                     android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Mở hồ sơ cá nhân" />
+                    android:textStyle="bold" />
             </LinearLayout>
         </FrameLayout>
 
+        <!-- Hai thẻ tổng quan ĐRL và CTXH -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -195,6 +197,7 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
+        <!-- Mục Sự kiện sắp diễn ra -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -236,6 +239,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
             android:background="@drawable/bg_pill_grey"
             android:gravity="center"
@@ -245,11 +249,64 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
+        <!-- Mục Khảo sát đang diễn ra -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Khảo sát đang diễn ra"
+                android:textColor="@color/black"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvSeeAllSurveys"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="4dp"
+                android:text="Xem tất cả"
+                android:textColor="@color/text_link"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvOngoingSurveys"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:paddingStart="4dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="4dp" />
+
+        <TextView
+            android:id="@+id/tvOngoingSurveysEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_pill_grey"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="Hiện chưa có khảo sát đang diễn ra."
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Mục Thông báo mới -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="16dp"
             android:text="Thông báo mới"
             android:textColor="@color/black"
             android:textSize="16sp"
